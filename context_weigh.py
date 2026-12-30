@@ -2,6 +2,7 @@
 
 import argparse
 import ast
+import codecs
 import hashlib
 import json
 import math
@@ -142,7 +143,12 @@ def tokenizer(filename):
     return model
 
 
-def measure(path, model):
+def measure(path, model, dashboard=False):
+    warning = False
+    decoder = codecs.getincrementaldecoder("utf8")() if dashboard else None
+    run = longest = 0
+    ends_newline = False
+    tail = b""
     digest = hashlib.sha256()
     size = 0
     sample = bytearray()
@@ -150,6 +156,26 @@ def measure(path, model):
         for block in iter(lambda: stream.read(65536), b""):
             if b"\0" in block:
                 return None
+            if dashboard:
+                if decoder is not None:
+                    try:
+                        decoder.decode(block)
+                    except UnicodeDecodeError:
+                        decoder = None
+                ends_newline = block.endswith(b"\n")
+                if b"`" in block:
+                    longest = max(
+                        longest,
+                        run + len(block) - len(block.lstrip(b"`")),
+                        max(len(m[0]) for m in re.finditer(rb"`+", block)),
+                    )
+                    suffix = len(block) - len(block.rstrip(b"`"))
+                    run = run + suffix if suffix == len(block) else suffix
+                else:
+                    run = 0
+            if dashboard and not warning:
+                warning = sensitive(path.name, tail + block)
+                tail = block[-512:]
             digest.update(block)
             size += len(block)
             if model or len(sample) < 131072:
@@ -164,10 +190,25 @@ def measure(path, model):
             raise ValueError(
                 f"Cannot tokenize {str(path)!a}. Check UTF-8 and tokenizer"
             ) from exc
-    return size, count, digest.digest(), sample[:131072].decode("utf8", "replace")
+    if decoder is not None and decoder.getstate()[0]:
+        decoder = None
+    extra = 2 * (max(3, longest + 1) - 3) - int(ends_newline)
+    return (
+        size,
+        count,
+        digest.digest(),
+        sample[:131072].decode("utf8", "replace"),
+        warning,
+        extra,
+        decoder is not None,
+    )
 
 
-def inventory(root, patterns=(), model=None, query=None):
+def inventory(root, patterns=(), model=None, query=None, *, cache=None):
+    if cache is not None and (model or query):
+        raise ValueError("Dashboard cache is only for metadata scans")
+    fresh = {}
+
     def git(*args):
         return subprocess.check_output(["git", "-C", root, *args])
 
@@ -199,14 +240,33 @@ def inventory(root, patterns=(), model=None, query=None):
             if path.resolve() != path or not path.is_file():
                 skipped += 1
                 continue
-            data = measure(path, model)
+            if cache is not None:
+                stat = path.stat()
+                key = (
+                    name,
+                    stat.st_dev,
+                    stat.st_ino,
+                    stat.st_size,
+                    stat.st_mtime_ns,
+                    stat.st_ctime_ns,
+                )
+                if key in cache:
+                    fresh[key] = cache[key]
+                    if cache[key] is None:
+                        skipped += 1
+                    else:
+                        rows.append(dict(cache[key], _hit=True))
+                    continue
+            data = measure(path, model, cache is not None)
         except (OSError, RuntimeError):
             skipped += 1
             continue
         if data is None:
+            if cache is not None:
+                fresh[key] = None
             skipped += 1
             continue
-        size, tokens, digest, sample = data
+        size, tokens, digest, sample, warning, extra, utf8 = data
         rel = PurePosixPath(name)
         row = {
             "path": name,
@@ -217,9 +277,17 @@ def inventory(root, patterns=(), model=None, query=None):
             "language": LANGUAGES.get(rel.suffix[1:].lower(), "Other"),
             "flags": flags(rel, sample[:512].encode()),
         }
+        if cache is not None:
+            row["sensitive"] = warning
+            row["invalid_utf8"] = not utf8
+            row["bundle_bytes"] = size + len(render(name, "full", "").encode()) + extra
+            fresh[key] = row.copy()
         if query:
             rank(row, sample, query)
         rows.append(row)
+    if cache is not None:
+        cache.clear()
+        cache.update(fresh)
     rows.sort(key=lambda row: (-row["bytes"], row["path"]))
     seen = {}
     for row in sorted(rows, key=lambda r: (bool(r["flags"]), r["path"])):
@@ -537,6 +605,17 @@ def render(name, mode, source):
     return f"## {json.dumps(name)} ({mode})\n\n{fence}\n{source}{'' if source.endswith(chr(10)) else chr(10)}{fence}\n\n"
 
 
+def checked_content(base, row):
+    name = row["path"]
+    path = base / name
+    if path.resolve() != path or not path.is_file():
+        raise ValueError("File changed during preview. Refresh and retry")
+    data = path.read_bytes()
+    if hashlib.sha256(data).digest() != row["_digest"]:
+        raise ValueError("File changed during preview. Refresh and retry")
+    return data
+
+
 def bundle(
     task, root=".", budget=8000, pins=(), patterns=(), model=None, prefer_changes=True
 ):
@@ -570,6 +649,8 @@ def bundle(
         )
     )
     markdown = ""
+    parts = []
+    total_bytes = 0
     included, excluded, seen = [], [], {}
     used = 0
     for row in rows:
@@ -584,12 +665,7 @@ def bundle(
         if not pinned and not row["_score"]:
             omit("no task match")
             continue
-        path = base / name
-        if path.resolve() != path or not path.is_file():
-            raise ValueError("File changed during preview. Retry")
-        data = path.read_bytes()
-        if hashlib.sha256(data).digest() != row["_digest"]:
-            raise ValueError("File changed during preview. Retry")
+        data = checked_content(base, row)
         if sensitive(name, data):
             omit("possible sensitive file")
             continue
@@ -611,14 +687,18 @@ def bundle(
                 source = outline(name, source)
                 if not source:
                     break
-            candidate = markdown + render(name, mode, source)
+            part = render(name, mode, source)
+            candidate = markdown + part if model else ""
+            new_size = total_bytes + len(part.encode())
             count = (
                 len(model.encode(candidate, add_special_tokens=False).ids)
                 if model
-                else (len(candidate.encode()) + 3) // 4
+                else (new_size + 3) // 4
             )
             if count <= budget:
                 markdown, used = candidate, count
+                total_bytes = new_size
+                parts.append(part)
                 seen[row["_digest"]] = name
                 included.append(
                     {
@@ -639,7 +719,7 @@ def bundle(
         "tokens": used,
         "remaining": budget - used,
         "counting": "local tokenizer" if model else "bytes/4",
-        "markdown": markdown,
+        "markdown": "".join(parts),
     }
 
 
@@ -751,6 +831,14 @@ def staged_cli(argv):
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["dashboard"]:
+        try:
+            from cw_dashboard import launch
+        except ImportError as exc:
+            raise SystemExit(
+                "Install the full checkout with python -m pip install . for the dashboard"
+            ) from exc
+        return launch(argv[1:])
     if argv[:1] == ["staged"]:
         return staged_cli(argv[1:])
     if argv[:1] == ["bundle"]:
@@ -758,7 +846,7 @@ def main(argv=None):
     selecting = argv[:1] == ["select"]
     parser = argparse.ArgumentParser(
         description=__doc__,
-        epilog="Commands: select, bundle, staged. Run context-weigh COMMAND --help",
+        epilog="Commands: dashboard, select, bundle, staged. Run context-weigh COMMAND --help",
     )
     if selecting:
         argv.pop(0)

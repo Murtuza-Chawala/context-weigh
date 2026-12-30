@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Context Weigh · Repository overview</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="#6756ef" />
+            <path d="m6 12 10-5 10 5-10 5z" fill="white" />
+            <path
+              d="m6 16 10 5 10-5M6 20l10 5 10-5"
+              fill="none"
+              stroke="white"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            /></svg
+          >Context Weigh
+        </div>
+        <span class="divider"></span><span id="repo">Repository</span>
+        <span class="local"><i></i>Local session</span>
+        <button
+          id="theme"
+          class="icon"
+          aria-label="Toggle color theme"
+          title="Toggle color theme"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M20 14A9 9 0 0 1 10 4a9 9 0 1 0 10 10Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="row heading">
+        <div>
+          <h1>Context overview</h1>
+          <div id="status" role="status">Scanning tracked files…</div>
+        </div>
+        <div class="actions">
+          <button id="refresh">
+            <svg viewBox="0 0 24 24">
+              <path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" /></svg
+            >Refresh
+          </button>
+          <button id="preview" class="primary" disabled>
+            <svg viewBox="0 0 24 24">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg
+            >Preview &amp; export
+          </button>
+        </div>
+      </div>
+      <div role="alert" id="error" hidden></div>
+      <section class="grid">
+        <div class="card visual">
+          <div class="row">
+            <h2>Token map</h2>
+            <div class="tabs">
+              <button id="files" aria-pressed="true">Files</button
+              ><button id="folders" aria-pressed="false">Folders</button>
+            </div>
+          </div>
+          <div class="total">
+            <strong id="total">—</strong> estimated tokens
+            <span id="count"></span>
+          </div>
+          <div id="map"></div>
+          <div id="caption">Select a tile to include or exclude its files.</div>
+        </div>
+        <div class="card budget">
+          <div class="row">
+            <h2>Context budget</h2>
+            <label class="number"
+              ><input
+                id="limit"
+                type="number"
+                min="1"
+                max="1000000000"
+                value="8000"
+                aria-label="Token budget"
+              />tok</label
+            >
+          </div>
+          <div class="meter">
+            <div class="ring" id="ring">
+              <div><strong id="percent">0%</strong><small>used</small></div>
+            </div>
+            <div class="reading">
+              <strong id="selected">—</strong> <span>with Markdown</span
+              ><b id="room"></b>
+            </div>
+          </div>
+          <div class="compare">
+            <div class="row">
+              <span>All file contents</span><b id="before">—</b>
+            </div>
+            <div class="track"></div>
+            <div class="row">
+              <span>Selected contents</span><b id="after">—</b>
+            </div>
+            <div class="track"><div id="fill"></div></div>
+          </div>
+          <div class="row saving">
+            <span id="saved"></span
+            ><button class="link" id="fit">Fit to budget</button>
+          </div>
+        </div>
+      </section>
+      <section class="card lower">
+        <div class="row">
+          <h2>Token distribution</h2>
+          <span class="muted">By language</span>
+        </div>
+        <div id="stack"></div>
+        <div id="legend"></div>
+      </section>
+      <section class="card lower advice">
+        <div>
+          <h2>Recommendations</h2>
+          <p id="tips"></p>
+        </div>
+        <button id="cleanup">Remove flagged files</button>
+      </section>
+      <section class="card lower library">
+        <div class="row tools">
+          <div>
+            <h2>File explorer <span id="picked"></span></h2>
+          </div>
+          <div class="actions">
+            <input
+              id="search"
+              type="search"
+              placeholder="Search files…"
+              aria-label="Search files"
+            /><select id="filter" aria-label="Filter files">
+              <option value="">All files</option>
+              <option value="selected">Selected</option>
+              <option value="flagged">Flagged</option>
+              <option value="duplicates">Duplicates</option>
+              <option value="private">Protected</option>
+            </select>
+          </div>
+        </div>
+        <div class="table">
+          <table>
+            <thead>
+              <tr>
+                <th>
+                  <input
+                    type="checkbox"
+                    id="all"
+                    aria-label="Select all matching files"
+                  />
+                </th>
+                <th><button id="sortName" class="link">File path</button></th>
+                <th>Language</th>
+                <th>Review</th>
+                <th><button id="sortTokens" class="link">Tokens ↓</button></th>
+              </tr>
+            </thead>
+            <tbody id="body"></tbody>
+          </table>
+        </div>
+        <div class="row paging">
+          <span id="range"></span>
+          <div class="actions">
+            <button id="prev">Previous</button><button id="next">Next</button>
+          </div>
+        </div>
+      </section>
+      <footer>
+        Estimates use 4 bytes per token. Preview includes Markdown overhead.
+        Review all content before sharing.
+      </footer>
+    </main>
+    <dialog id="dialog">
+      <div class="row">
+        <h2>Bundle preview</h2>
+        <button id="close">Close</button>
+      </div>
+      <p id="summary"></p>
+      <pre id="source"></pre>
+      <div class="row">
+        <small>Review for secrets before sharing.</small
+        ><button id="download" class="primary">Download Markdown</button>
+      </div>
+    </dialog>
+  </body>
+</html>

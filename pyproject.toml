@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "context-weigh"
-version = "0.5.0"
+version = "0.7.0"
 description = "Measure tracked files and plan task-specific AI context offline"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -19,4 +19,8 @@ context-weigh-mcp = "context_weigh_mcp:main"
 context-weigh = "context_weigh:main"
 
 [tool.setuptools]
+packages = ["cw_dashboard"]
 py-modules = ["context_weigh", "context_weigh_mcp"]
+
+[tool.setuptools.package-data]
+cw_dashboard = ["*.html", "*.css", "*.js"]

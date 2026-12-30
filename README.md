@@ -29,6 +29,29 @@ context-weigh . --match "src/**" --match "tests/**" --json
 context-weigh select "Fix createSession" --root . --budget 4000 --window 16000 --price 2.50
 ```
 
+## Explore your repository visually
+
+Install the full checkout with `python -m pip install .` and run this from the Git project you want to inspect.
+
+```sh
+context-weigh dashboard --budget 8000
+```
+
+![Context Weigh dashboard showing a file treemap, the selection budget and language distribution](docs/dashboard.png)
+
+Click files or folders in the token map to change the selection. The language chart shows the full scan. Compare raw file tokens with the selected contents, then check the ring for the estimate **including Markdown**. The dashboard uses four bytes per token. Use the CLI with `--tokenizer` for a model-specific count.
+
+- **Fit to budget** keeps the smallest unflagged files from the current selection first. Use the file explorer to add important files back. For task relevance, use `context-weigh bundle`.
+- **Preview & export** shows the exact Markdown before download. Over-budget downloads are blocked. Previews are limited to 16 MiB. Sensitive-file checks can miss secrets or block safe examples. Review the result before sharing.
+- **Refresh** rechecks Git and the ignore rules. New files after the first scan start unchecked. The in-memory cache stores metadata and fingerprints for unchanged files. Selected contents are verified again before preview.
+- **Local session** binds to 127.0.0.1 on a temporary port. Keep the printed session URL private. Add `--no-open` to launch manually. Stop with Ctrl+C. No CDN, telemetry, account or API key is needed. Use a trusted local checkout.
+
+## Check performance and reliability
+
+Run `python benchmark.py --files 10000 --bytes 8192` in the source checkout. It creates a temporary Git repository, measures a cold scan, refreshes, edits one file and verifies cache reuse. One Linux run on Python 3.12.16 measured 4,913 ms, 426 ms and 419 ms respectively. The final scan reused 9,999 entries. These are synthetic scan timings, excluding browser rendering. Hardware, file sizes and filesystem behavior affect results.
+
+To repeat the browser smoke test in a development environment, install this checkout and Playwright, run `python -m playwright install chromium` and then `python tools/check_dashboard.py`. Set `CHROMIUM_PATH` to use an existing Chromium executable. Browser test dependencies are optional.
+
 ## Preview and export a task bundle
 
 ```sh
@@ -103,8 +126,9 @@ I still use the size report when I want a quick overview. Two updates changed ho
 
 - In [0.3.0](https://github.com/ontaraai1207/context-weigh/commit/db333fa8972fd9297e58cc7237353a29c02a2523), I added task-based selection, import tracking and duplicate detection. I could finally ask which files would fit together in one prompt. I also added cost estimates and support for local tokenizers.
 - In [0.5.0](https://github.com/ontaraai1207/context-weigh/commit/415051e3f4b3354b5e103b081df9ef5770894f34), I added Markdown bundles. Now I can pin a file I know matters, give recent edits priority and preview the result before saving it. When a file is too large, even a short outline of its functions can help me decide what to look at next.
+- In 0.7.0, I added a local dashboard so I can see which files take up the most space, change my selection and check the finished Markdown before downloading it.
 
-The test suite has grown from 5 to 37 cases. One detail I care about is counting the Markdown headings and code fences too. It's frustrating to choose files that just fit and then go over budget as soon as you put the prompt together.
+The test suite has grown from 5 to 103 cases. One detail I care about is counting the Markdown headings and code fences too. It's frustrating to choose files that just fit and then go over budget as soon as you put the prompt together.
 
 ## Contributing
 
