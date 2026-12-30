@@ -14,6 +14,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path, PurePosixPath
 
+__version__ = "1.0.0"
+
 LANGUAGES = {
     "py": "Python",
     "pyi": "Python",
@@ -831,6 +833,9 @@ def staged_cli(argv):
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv == ["--version"]:
+        print(f"context-weigh {__version__}")
+        return 0
     if argv[:1] == ["dashboard"]:
         try:
             from cw_dashboard import launch
@@ -846,7 +851,7 @@ def main(argv=None):
     selecting = argv[:1] == ["select"]
     parser = argparse.ArgumentParser(
         description=__doc__,
-        epilog="Commands: dashboard, select, bundle, staged. Run context-weigh COMMAND --help",
+        epilog="Use --version to check the version. Commands: dashboard, select, bundle, staged. Run context-weigh COMMAND --help",
     )
     if selecting:
         argv.pop(0)

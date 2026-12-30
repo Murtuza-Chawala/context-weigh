@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Context Weigh · A local guide to smaller coding prompts</title>
+    <meta
+      name="description"
+      content="Scan a Git checkout, select files for a coding task and preview a Markdown bundle within a token budget."
+    />
+    <link rel="icon" href="logo.svg" />
+    <style>
+      :root {
+        --paper: #fafaff;
+        --ink: #191932;
+        --muted: #595974;
+        --violet: #5944d5;
+        --line: #dedfee;
+        --card: white;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        font:
+          16px/1.65 system-ui,
+          sans-serif;
+        background: var(--paper);
+        color: var(--ink);
+      }
+      header,
+      main,
+      footer {
+        width: min(1120px, 92%);
+        margin: auto;
+      }
+      header,
+      nav,
+      .name,
+      footer {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      header,
+      footer {
+        padding: 24px 0;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+      }
+      .name {
+        font-weight: 750;
+        font-size: 19px;
+        letter-spacing: -0.7px;
+        gap: 10px;
+      }
+      a {
+        color: var(--violet);
+        font-weight: 600;
+        text-underline-offset: 4px;
+      }
+      nav a,
+      .btn {
+        text-decoration: none;
+        font-size: 14px;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 0.9fr 1.1fr;
+        align-items: center;
+        gap: 40px;
+        padding: 65px 0;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.1;
+        margin: 0;
+        font-weight: 730;
+        letter-spacing: -0.05em;
+      }
+      h1 {
+        font-size: clamp(42px, 5vw, 72px);
+        margin-top: 15px;
+      }
+      h1 span,
+      .kicker {
+        color: var(--violet);
+      }
+      .kicker {
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        font-weight: 730;
+        text-transform: uppercase;
+      }
+      p,
+      footer,
+      figcaption {
+        color: var(--muted);
+      }
+      figure {
+        margin: 0;
+        min-width: 0;
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: 0 15px 45px #44408213;
+      }
+      figcaption {
+        font-size: 12px;
+        text-align: center;
+        margin-top: 14px;
+      }
+      .btn,
+      button {
+        display: inline-block;
+        background: #5944d5;
+        padding: 11px 18px;
+        color: white;
+        border: 0;
+        border-radius: 9px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      h2 {
+        font-size: 32px;
+        margin: 10px 0 20px;
+      }
+      section:not(.hero) {
+        padding: 36px 0;
+        border-top: 1px solid var(--line);
+      }
+      pre {
+        padding: 22px;
+        color: #eceafa;
+        background: #1d1a35;
+        border-radius: 12px;
+        overflow: auto;
+        line-height: 1.8;
+        font-size: 14px;
+      }
+      code {
+        overflow-wrap: anywhere;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      article {
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        background: var(--card);
+        padding: 23px;
+        min-width: 0;
+      }
+      article code {
+        color: var(--violet);
+        font-size: 14px;
+      }
+      details {
+        padding: 14px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+      }
+      footer {
+        font-size: 13px;
+      }
+      @media (max-width: 800px) {
+        .hero,
+        .cards {
+          grid-template-columns: 1fr;
+        }
+        .hero {
+          padding: 36px 0;
+        }
+        nav {
+          gap: 14px;
+        }
+        pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #141422;
+          --ink: #fafaff;
+          --card: #1e1e31;
+          --muted: #c2c1d5;
+          --violet: #b7aaff;
+          --line: #36364d;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="name">
+        <img src="logo.svg" width="36" alt="" />Context Weigh
+      </div>
+      <nav>
+        <a href="#install">Install</a><a href="#commands">Commands</a
+        ><a href="#faq">FAQ</a
+        ><a href="https://github.com/ontaraai1207/context-weigh">GitHub ↗</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <div class="kicker">Developer guide · 1.0.0</div>
+          <h1>Which files <span>fit?</span></h1>
+          <p>
+            Give Context Weigh a coding task and a token budget. See what takes
+            up space, choose the files you need and preview the Markdown before
+            you share it.
+          </p>
+          <p>
+            Runs locally with Git and Python 3.9+. No account or API key
+            required.
+          </p>
+          <a class="btn" href="#install">Get started ↓</a>
+        </div>
+        <figure>
+          <img
+            id="demo"
+            src="dashboard.png"
+            alt="Repository token map and a budget ring showing selected Markdown size"
+          />
+          <figcaption>
+            <button id="play">Play demo</button> &nbsp; 12 seconds · example
+            repository
+          </figcaption>
+        </figure>
+      </section>
+      <section id="install">
+        <div class="kicker">01 / Install</div>
+        <h2>Run your first scan</h2>
+        <p>
+          Use a virtual environment. Run the following from the folder where you
+          keep projects.
+        </p>
+        <pre><code>git clone https://github.com/ontaraai1207/context-weigh.git
+cd context-weigh
+python -m pip install .
+context-weigh --version
+context-weigh dashboard</code></pre>
+        <p>
+          Switch to your own Git checkout to analyze it. The dashboard opens in
+          your browser. Keep its URL private and stop the server with Ctrl+C.
+        </p>
+      </section>
+      <section id="commands">
+        <div class="kicker">02 / Commands</div>
+        <h2>Pick a workflow</h2>
+        <div class="cards">
+          <article>
+            <h3>Measure a checkout</h3>
+            <p>
+              Find large files, duplicates and generated code. Use a repeatable
+              Git pathspec to narrow the scope.
+            </p>
+            <code>context-weigh . --match "*.py" --top 5</code>
+          </article>
+          <article>
+            <h3>Choose task files</h3>
+            <p>
+              Get a ranked shortlist with reasons. This uses local keyword and
+              import matching.
+            </p>
+            <code>context-weigh select "fix login" --budget 4000</code>
+          </article>
+          <article>
+            <h3>Preview Markdown</h3>
+            <p>
+              Inspect the bundle before saving. Add
+              <code>--output review.md</code> to create a new file or
+              <code>--json</code> to see only the manifest.
+            </p>
+            <code>context-weigh bundle "fix login" --budget 4000</code>
+          </article>
+          <article>
+            <h3>Check staged files</h3>
+            <p>
+              Measure the full staged blobs, including binaries. Exit code 1
+              means the estimate exceeds the limit.
+            </p>
+            <code>context-weigh staged --budget 8000</code>
+          </article>
+        </div>
+      </section>
+      <section id="faq">
+        <div class="kicker">03 / Details</div>
+        <h2>Before sharing</h2>
+        <details open>
+          <summary>How accurate are the counts?</summary>
+          <p>
+            The default estimate uses four bytes per token. The dashboard ring
+            includes Markdown formatting. Use the CLI with the optional models
+            extra and a trusted local tokenizer JSON for model-specific counts.
+            Leave room for instructions and replies.
+          </p>
+        </details>
+        <details>
+          <summary>How do I keep files private?</summary>
+          <p>
+            Put Git exclude patterns in <code>.contextweighignore</code> at the
+            Git root. Only tracked files are scanned. Secret detection is
+            imperfect. Check file names, reports and source before sharing.
+          </p>
+        </details>
+        <details>
+          <summary>Why is a file missing?</summary>
+          <p>
+            Check whether it is tracked, ignored, unreadable, a symlink, binary,
+            or too large. For bundles, try <code>--pin src/login.py</code> with
+            your own tracked path. Pins must fit in full.
+          </p>
+        </details>
+        <details>
+          <summary>Can I connect an editor?</summary>
+          <p>
+            The
+            <a
+              href="https://github.com/ontaraai1207/context-weigh/blob/main/INTEGRATIONS.md"
+              >integration guide</a
+            >
+            covers VS Code, Cursor, Claude Code, Codex, Git hooks and GitHub
+            Actions. MCP source sharing is opt-in.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      Built by Monika · MIT license
+      <a href="https://github.com/ontaraai1207/context-weigh/issues/new/choose"
+        >Report an issue</a
+      >
+    </footer>
+    <script>
+      const play = document.getElementById("play"),
+        demo = document.getElementById("demo");
+      play.onclick = () => {
+        const active = play.textContent === "Play demo";
+        demo.src = active ? "demo.gif" : "dashboard.png";
+        play.textContent = active ? "Stop demo" : "Play demo";
+      };
+    </script>
+  </body>
+</html>

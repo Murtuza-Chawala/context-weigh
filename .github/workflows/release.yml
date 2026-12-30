@@ -1,0 +1,64 @@
+name: Publish an approved release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing GitHub release tag (e.g. v1.0.0)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency: publish-context-weigh
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ontaraai1207/context-weigh'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require a published release and successful CI for this exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh release view "$TAG" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')" = false
+          test "$(git ls-remote --tags https://github.com/$GITHUB_REPOSITORY.git "refs/tags/$TAG" "refs/tags/$TAG^{}" | tail -1 | cut -f1)" = "$GITHUB_SHA"
+          test "$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --event push --status success --json databaseId --jq 'length')" -gt 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check version and build distributions
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          test "$(python context_weigh.py --version)" = "context-weigh ${TAG#v}"
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+          python tools/release_check.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
+  publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1

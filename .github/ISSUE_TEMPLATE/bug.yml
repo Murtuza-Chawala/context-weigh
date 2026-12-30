@@ -1,0 +1,26 @@
+name: Report a bug
+description: Something failed or the output was incorrect
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Use only synthetic examples. For sensitive issues follow SECURITY.md.
+  - type: input
+    id: versions
+    attributes:
+      label: OS, Context Weigh, Python and Git versions
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Smallest project and steps to reproduce
+      description: Include your command or the dashboard steps. Omit session URLs and private paths.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true

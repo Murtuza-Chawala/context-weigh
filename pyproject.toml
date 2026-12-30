@@ -4,11 +4,27 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "context-weigh"
-version = "0.7.0"
+version = "1.0.0"
 description = "Measure tracked files and plan task-specific AI context offline"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Monika"}]
+keywords = ["git", "context", "tokens", "markdown", "developer-tools"]
+classifiers = [
+    "Environment :: Console",
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Software Development",
+]
+
+[project.urls]
+Homepage = "https://github.com/ontaraai1207/context-weigh"
+Documentation = "https://github.com/ontaraai1207/context-weigh/blob/main/README.md"
+Repository = "https://github.com/ontaraai1207/context-weigh"
+Issues = "https://github.com/ontaraai1207/context-weigh/issues"
+Changelog = "https://github.com/ontaraai1207/context-weigh/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 mcp = ["mcp>=1.12,<2"]

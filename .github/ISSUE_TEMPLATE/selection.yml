@@ -1,0 +1,16 @@
+name: Improve a recommendation
+description: A relevant file was missing or the shortlist included unnecessary files
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: Task, budget and example file tree
+      description: Replace all personal and company details with a fictional example.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Which file should move up or down, and why?
+    validations:
+      required: true

@@ -48,7 +48,7 @@ See [Cursor MCP configuration](https://cursor.com/docs/context/mcp).
 
 ### VS Code
 
-For local commands without an AI account, install the core with `python -m pip install .` and make sure `context-weigh` is on the editor's PATH. Copy the entire [vscode](vscode) folder to a new folder named `ontaraai1207.context-weigh-0.7.0` in your VS Code extensions directory (normally `~/.vscode/extensions` or `%USERPROFILE%\\.vscode\\extensions`). Reload VS Code and open a trusted Git workspace.
+For local commands without an AI account, install the core with `python -m pip install .` and make sure `context-weigh` is on the editor's PATH. Copy the entire [vscode](vscode) folder to a new folder named `ontaraai1207.context-weigh-1.0.0` in your VS Code extensions directory (normally `~/.vscode/extensions` or `%USERPROFILE%\\.vscode\\extensions`). Reload VS Code and open a trusted Git workspace.
 
 Use **Context Weigh: Analyze Repository** or **Context Weigh: Preview Task Bundle** in the command palette. The second command asks for a task and budget. Both open an unsaved text document. The preview can contain source. Close it without saving if it is no longer needed. The extension uses a 60-second timeout and an 8 MiB output limit.
 

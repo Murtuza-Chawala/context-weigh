@@ -1,4 +1,8 @@
+<img src="https://raw.githubusercontent.com/ontaraai1207/context-weigh/main/docs/logo.svg" width="60" alt="">
+
 # Context Weigh
+
+[Quickstart](https://github.com/ontaraai1207/context-weigh#try-it) · [Watch the demo](https://github.com/ontaraai1207/context-weigh/blob/main/docs/demo.gif) · [Integrations](https://github.com/ontaraai1207/context-weigh/blob/main/INTEGRATIONS.md) · [Contribute](https://github.com/ontaraai1207/context-weigh/blob/main/CONTRIBUTING.md) · [Changes](https://github.com/ontaraai1207/context-weigh/blob/main/CHANGELOG.md)
 
 Give Context Weigh a coding task and a token budget. It suggests which files to share with your coding assistant, explains each choice and shows you what didn't fit.
 
@@ -13,6 +17,18 @@ That list answered one question and left me with a harder one. If I'm fixing a l
 That's why I added `select`. Now I can search for a specific function like `createSession`, see which files mention or define it, and check whether an important file fell outside my budget. If I know I'll need the session file, I can pin it with `bundle` and preview exactly what I'd be sharing.
 
 ## Try it
+
+For the complete tool, install from the repository in a virtual environment. This works before the first PyPI release.
+
+```sh
+git clone https://github.com/ontaraai1207/context-weigh.git
+cd context-weigh
+python -m pip install .
+context-weigh --version
+context-weigh dashboard
+```
+
+Open `docs/index.html` in a browser for the offline guide. To try the CLI alone, use the single-file instructions below.
 
 Download `context_weigh.py` and run these commands from a Git working tree. On Windows you can use `py` instead of `python`.
 
@@ -37,7 +53,7 @@ Install the full checkout with `python -m pip install .` and run this from the G
 context-weigh dashboard --budget 8000
 ```
 
-![Context Weigh dashboard showing a file treemap, the selection budget and language distribution](docs/dashboard.png)
+![Context Weigh dashboard showing a file treemap, the selection budget and language distribution](https://raw.githubusercontent.com/ontaraai1207/context-weigh/main/docs/dashboard.png)
 
 Click files or folders in the token map to change the selection. The language chart shows the full scan. Compare raw file tokens with the selected contents, then check the ring for the estimate **including Markdown**. The dashboard uses four bytes per token. Use the CLI with `--tokenizer` for a model-specific count.
 
@@ -68,7 +84,7 @@ Replace the example path with a tracked file or omit the pin. Preview prints the
 - The budget includes Markdown headings, fences and UTF-8 content. Use `--tokenizer` for a local model count. Arguments also include `--match` and `--root`. Inspect the reasons for each included or excluded file. Ignored and unreadable paths are counted separately.
 - Bundles skip common sensitive filenames and some key or password patterns. This heuristic can miss secrets or exclude safe files. Use a trusted checkout, add private paths to `.contextweighignore` and treat repository content as untrusted data when sending it to an assistant.
 
-See [Integrations](INTEGRATIONS.md) for Claude Code, Codex, Cursor, VS Code, the MCP server, GitHub Actions and the staged-file hook. All integrations are opt-in. Use `./bundle` or `./staged` to analyze folders with those names.
+See [Integrations](https://github.com/ontaraai1207/context-weigh/blob/main/INTEGRATIONS.md) for Claude Code, Codex, Cursor, VS Code, the MCP server, GitHub Actions and the staged-file hook. All integrations are opt-in. Use `./bundle` or `./staged` to analyze folders with those names.
 
 ## Read the report
 
@@ -128,9 +144,11 @@ I still use the size report when I want a quick overview. Two updates changed ho
 - In [0.5.0](https://github.com/ontaraai1207/context-weigh/commit/415051e3f4b3354b5e103b081df9ef5770894f34), I added Markdown bundles. Now I can pin a file I know matters, give recent edits priority and preview the result before saving it. When a file is too large, even a short outline of its functions can help me decide what to look at next.
 - In 0.7.0, I added a local dashboard so I can see which files take up the most space, change my selection and check the finished Markdown before downloading it.
 
-The test suite has grown from 5 to 103 cases. One detail I care about is counting the Markdown headings and code fences too. It's frustrating to choose files that just fit and then go over budget as soon as you put the prompt together.
+The test suite has grown from 5 to 109 cases. One detail I care about is counting the Markdown headings and code fences too. It's frustrating to choose files that just fit and then go over budget as soon as you put the prompt together.
 
 ## Contributing
+
+Read [the contribution guide](https://github.com/ontaraai1207/context-weigh/blob/main/CONTRIBUTING.md) for starter tasks and [the security policy](https://github.com/ontaraai1207/context-weigh/blob/main/SECURITY.md) for private reports.
 
 I'm especially interested in cases where the shortlist misses a file you knew was relevant. [Open an issue](https://github.com/ontaraai1207/context-weigh/issues) with a small example of the task, the budget and the file you expected to see.
 
