@@ -1,24 +1,73 @@
 # context-weigh
 
-Find the files that dominate a coding prompt before you paste a whole project. Runs locally with Python 3.9+ and modern Git. No packages, API keys or network calls.
+Choose files for a coding task before you spend your prompt budget. Context Weigh runs locally with Python 3.9+ and modern Git. The core needs no packages, network connection or API key.
 
-## Quick start
+## Try it
 
-Download context_weigh.py and run it against a Git working tree. On Windows you can replace python with py.
+Download `context_weigh.py` and run these commands from a Git working tree. On Windows you can use `py` instead of `python`.
 
 ```sh
 python context_weigh.py . --top 5
-python context_weigh.py . --match "*.py" --budget 8000
-python context_weigh.py . --match "src/**" --match "tests/**" --json
+python context_weigh.py select "Fix the login authentication bug" --budget 8000
 ```
 
-For example, if a generated file accounts for 90% of your bytes, try selecting just the source folder. Compare the totals before deciding what to share.
+To install the command from a local checkout, run `python -m pip install .` in a virtual environment. Then use it in any Git project.
 
-## Reading results
+```sh
+context-weigh . --match "*.py" --budget 8000
+context-weigh . --match "src/**" --match "tests/**" --json
+context-weigh select "Fix createSession" --root . --budget 4000 --window 16000 --price 2.50
+```
 
-The first line totals all matching files. The list ranks the largest files by bytes and shows their share of the total. Repeat --match for Git pathspecs. Run from the repository root for predictable scope. Exit codes are 0 for success, 1 over budget and 2 for errors.
+## Read the report
 
-Estimates divide bytes by four and round up. Actual token counts vary by language and tokenizer. This tool cannot see what your assistant actually reads or bills. It checks tracked working-tree files, including local edits. It skips missing or unreadable files, symlinks, directories and files with a zero byte in the first 8 KiB. This heuristic can miss some binaries or exclude UTF-16 text. Reports include file names. Review them before posting publicly.
+Analysis ranks files by byte size and shows token counts by file, immediate folder and language (inferred from extension). It identifies identical nonempty files by SHA-256 and flags possible build artifacts, dependencies, lockfiles and generated code. Review these hints before excluding anything. All eligible files count toward analysis totals, including duplicates.
+
+Selection returns a shortlist with reasons, remaining tokens, omission counts and the highest-ranked files that did not fit. It never copies source into the report or edits your files. JSON includes both the repository analysis and the shortlist. Check `selected_tokens` for selection and `estimated_tokens` for the full scan.
+
+| Option | Meaning |
+| --- | --- |
+| `--budget N` | Set an analysis threshold or a hard limit on counted file tokens in selection. Selection defaults to 8,000. |
+| `--window N` | Show the percentage of a context window used. Values over 100% indicate overflow. |
+| `--price P` | Estimate input cost using your USD rate per million tokens. The example rate is illustrative. No API call is made. |
+| `--match PATTERN` | Restrict candidates with Git pathspecs. Repeat to include more paths. |
+| `--top N` | Limit each printed analysis section, the JSON largest list and the did-not-fit list. Defaults to 10. |
+| `--json` | Return a machine-readable report. |
+
+Window and cost use the selected files in selection mode and the entire scan otherwise. Exit codes are 0 for success (including an empty selection), 1 for analysis over budget and 2 for a usage or setup error. Use `./select` for a directory literally named select.
+
+## How selection works
+
+Use specific identifiers and filenames. The local scorer splits camelCase and snake_case and looks for task terms in filenames, directories, definitions and the first 128 KiB of text. It follows one hop of Python imports and relative JavaScript/TypeScript imports from matching files. It ranks unflagged files first, then higher scores, smaller token counts and path order. It skips duplicate content and keeps looking when a file is too large.
+
+This is a keyword heuristic. Dynamic imports, aliases, incomplete Python files, ambiguous modules and synonyms can lead to missed or irrelevant files. Dependencies may still appear when the importing file is too large. Review the results.
+
+## Count tokens offline
+
+The default estimate rounds bytes divided by four up for each group. Selection sums individually rounded files, so small files can add up differently. Estimates vary by language and model.
+
+For model-specific counts, install the optional free Hugging Face Tokenizers package and point to a trusted local tokenizer JSON for your model. Package installation may require internet access. The tool never downloads model files.
+
+```sh
+python -m pip install ".[models]"
+context-weigh select "session expiry" --tokenizer /path/to/tokenizer.json --budget 4000
+```
+
+This counts UTF-8 files individually with padding, truncation and added special tokens disabled. The largest file must fit in memory. Leave room for instructions, file separators, chat formatting and output. Context Weigh cannot see what an assistant reads or bills.
+
+## Exclude files
+
+Create `.contextweighignore` at the Git root. Git applies its exclude pattern syntax, including comments and negation. The rules file itself is excluded.
+
+```gitignore
+/dist/
+*.min.js
+*.log
+!important.log
+.env*
+```
+
+Only tracked working-tree files in scope are considered, including local edits. Missing or unreadable files, symlinks, directories and files containing a zero byte are skipped. This check can miss some binaries or exclude UTF-16 text. Scanning reads full files for duplicate detection. Reports can reveal filenames and task terms. Review them before sharing.
 
 ## Author
 
@@ -28,6 +77,6 @@ I built Context Weigh because I kept hitting usage limits while coding. Before s
 
 ## Contributing
 
-Run `python -m unittest -v`. For a bug report include your OS, Git version, command and a minimal synthetic example. Please omit private file names and source code. Pull requests with regression tests are welcome.
+Run `python -m unittest -v`. Install the models extra to include the optional tokenizer test. For a bug report include your OS, Git version, command and a minimal synthetic example. Please omit private file names and source code. Pull requests with regression tests are welcome.
 
 MIT licensed.
