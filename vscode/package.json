@@ -1,0 +1,14 @@
+{
+  "name":"context-weigh",
+  "displayName":"Context Weigh",
+  "description":"Inspect local token usage and preview a task-specific Markdown bundle",
+  "publisher":"ontaraai1207",
+  "version":"0.5.0",
+  "engines":{"vscode":"^1.85.0"},
+  "main":"./extension.js",
+  "capabilities":{"untrustedWorkspaces":{"supported":false}},
+  "contributes":{"commands":[
+    {"command":"contextWeigh.analyze","title":"Context Weigh: Analyze Repository"},
+    {"command":"contextWeigh.preview","title":"Context Weigh: Preview Task Bundle"}
+  ]}
+}

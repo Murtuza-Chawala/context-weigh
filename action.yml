@@ -1,0 +1,22 @@
+name: Context Weigh
+description: Check the estimated token budget of tracked files in the current checkout
+inputs:
+  budget:
+    description: Maximum estimated tokens
+    default: '8000'
+  match:
+    description: Optional Git pathspec
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Check context budget
+      shell: bash
+      env:
+        LIMIT: ${{ inputs.budget }}
+        PATTERN: ${{ inputs.match }}
+      run: |
+        set -euo pipefail
+        args=(. --budget "$LIMIT" --json)
+        if [[ -n "$PATTERN" ]]; then args+=(--match "$PATTERN"); fi
+        python -I "$GITHUB_ACTION_PATH/context_weigh.py" "${args[@]}"

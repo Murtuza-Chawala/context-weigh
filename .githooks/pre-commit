@@ -1,0 +1,2 @@
+#!/bin/sh
+exec context-weigh staged --budget "${CONTEXT_WEIGH_BUDGET:-8000}"

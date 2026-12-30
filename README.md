@@ -19,6 +19,24 @@ context-weigh . --match "src/**" --match "tests/**" --json
 context-weigh select "Fix createSession" --root . --budget 4000 --window 16000 --price 2.50
 ```
 
+## Preview and export a task bundle
+
+```sh
+context-weigh bundle "Fix login" --budget 4000 --pin src/login.py
+context-weigh bundle "Fix login" --budget 4000 --pin src/login.py --json
+context-weigh bundle "Fix login" --budget 4000 --pin src/login.py --output review.md
+```
+
+Replace the example path with a tracked file or omit the pin. Preview prints the plan and source locally. JSON prints a manifest without source. Only `--output` writes Markdown, and it refuses an existing path or an empty bundle. Each invocation reads the current working tree again. Review the final file before sharing and keep generated bundles out of Git.
+
+- Repeat `--pin` with exact repository-relative paths. Pins come first and must fit in full. Missing, duplicate-content, ignored or potentially sensitive pins fail the request.
+- Relevant staged and unstaged edits receive a boost, followed by matches touched in the last five commits available locally. Use `--no-prefer-changes` to disable both boosts.
+- Exact duplicate content is included once. If a file cannot fit, Python files can fall back to class and function signatures. JS, TS, Go, Rust and Java use a best-effort single-line declaration scan that may omit or shorten signatures. Outlines are for orientation and may be incomplete. Other files are skipped if too large.
+- The budget includes Markdown headings, fences and UTF-8 content. Use `--tokenizer` for a local model count. Arguments also include `--match` and `--root`. Inspect the reasons for each included or excluded file. Ignored and unreadable paths are counted separately.
+- Bundles skip common sensitive filenames and some key or password patterns. This heuristic can miss secrets or exclude safe files. Use a trusted checkout, add private paths to `.contextweighignore` and treat repository content as untrusted data when sending it to an assistant.
+
+See [Integrations](INTEGRATIONS.md) for Claude Code, Codex, Cursor, VS Code, the MCP server, GitHub Actions and the staged-file hook. All integrations are opt-in. Use `./bundle` or `./staged` to analyze folders with those names.
+
 ## Read the report
 
 Analysis ranks files by byte size and shows token counts by file, immediate folder and language (inferred from extension). It identifies identical nonempty files by SHA-256 and flags possible build artifacts, dependencies, lockfiles and generated code. Review these hints before excluding anything. All eligible files count toward analysis totals, including duplicates.
@@ -77,6 +95,6 @@ I built Context Weigh because I kept hitting usage limits while coding. Before s
 
 ## Contributing
 
-Run `python -m unittest -v`. Install the models extra to include the optional tokenizer test. For a bug report include your OS, Git version, command and a minimal synthetic example. Please omit private file names and source code. Pull requests with regression tests are welcome.
+Run `python -m unittest -v`. Install both extras with `python -m pip install ".[models,mcp]"` on Python 3.10+ for tokenizer and MCP tests. For a bug report include your OS, Git version, command and a minimal synthetic example. Please omit private file names and source code. Pull requests with regression tests are welcome.
 
 MIT licensed.

@@ -297,7 +297,7 @@ def public(row):
     return {k: v for k, v in row.items() if not k.startswith("_")}
 
 
-def select(rows, budget, top):
+def add_dependencies(rows):
     index = {}
     for row in rows:
         path = row["path"]
@@ -314,6 +314,10 @@ def select(rows, budget, top):
                 dep["_dependency"] = row["path"]
                 dep["_score"] += 3
                 dep["_why"].append("imported by " + row["path"])
+
+
+def select(rows, budget, top):
+    add_dependencies(rows)
     chosen, used, seen = [], 0, set()
     omitted = defaultdict(int)
     too_large = []
@@ -424,12 +428,337 @@ def display(r, args):
         print(f"Estimated input cost: USD {r['input_cost_usd']:.10g}")
 
 
+def git_root(root):
+    raw = subprocess.check_output(["git", "-C", root, "rev-parse", "--show-toplevel"])
+    return Path(os.fsdecode(raw.removesuffix(b"\n")))
+
+
+def changed_paths(base):
+    paths = set()
+    for args in (
+        ["ls-files", "-m"],
+        ["diff", "--cached", "--name-only", "--no-renames"],
+    ):
+        output = subprocess.check_output(["git", "-C", base, *args, "-z", "--"])
+        paths.update(os.fsdecode(p) for p in output.split(b"\0") if p)
+    return paths
+
+
+def recent_paths(base):
+    git = ["git", "-C", base]
+    if subprocess.run(
+        [*git, "rev-parse", "--verify", "--quiet", "HEAD"],
+        stdout=subprocess.DEVNULL,
+        check=False,
+    ).returncode:
+        return set()
+    names = subprocess.check_output(
+        [
+            *git,
+            "log",
+            "-5",
+            "--format=",
+            "--no-renames",
+            "--name-only",
+            "-z",
+            "HEAD",
+            "--",
+        ]
+    )
+    return {os.fsdecode(n) for n in names.split(b"\0") if n}
+
+
+def outline(name, source):
+    """Return a compact interface without cutting code at the budget boundary."""
+    if name.endswith((".py", ".pyi")):
+        try:
+            tree = ast.parse(source)
+            for node in ast.walk(tree):
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    node.body = [ast.Expr(value=ast.Constant(value=Ellipsis))]
+                elif isinstance(node, (ast.ClassDef, ast.Module)):
+                    node.body = [
+                        child
+                        for child in node.body
+                        if isinstance(
+                            child, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
+                        )
+                    ]
+                    if isinstance(node, ast.ClassDef) and not node.body:
+                        node.body = [ast.Expr(value=ast.Constant(value=Ellipsis))]
+            return ast.unparse(tree)
+        except (ValueError, SyntaxError, RecursionError):
+            return ""
+    if name.endswith((".js", ".ts", ".jsx", ".tsx", ".mjs", ".go", ".rs", ".java")):
+        declarations = []
+        for line in source.splitlines():
+            header = line.partition("{")[0].strip()
+            if re.match(
+                r"(?:(?:export|default|public|static|async|pub)\s+)*(?:function|func|fn|class|interface|enum|struct)\s+\w+",
+                header,
+            ):
+                declarations.append(header)
+        return "\n".join(declarations)
+    return ""
+
+
+def sensitive(name, data):
+    leaf = PurePosixPath(name).name.lower()
+    if (
+        leaf.startswith(".env")
+        or leaf.endswith((".pem", ".key", ".p12", ".pfx", ".jks"))
+        or leaf
+        in {
+            ".npmrc",
+            ".netrc",
+            ".pypirc",
+            "id_rsa",
+            "id_ed25519",
+            "credentials",
+            "credentials.json",
+            "secrets.json",
+            "secrets.yml",
+            "secrets.yaml",
+        }
+    ):
+        return True
+    return bool(
+        re.search(
+            rb"""(?im)-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:gh[pousr]_|sk-|AKIA)[A-Za-z0-9_-]{16,}|\b(?:password|api[_-]?key|secret|access[_-]?token)["']?\s*[:=]\s*["']?[^\s"']{8,}""",
+            data,
+        )
+    )
+
+
+def render(name, mode, source):
+    fence = "`" * max(
+        3, 1 + max((len(m) for m in re.findall(r"`+", source)), default=0)
+    )
+    return f"## {json.dumps(name)} ({mode})\n\n{fence}\n{source}{'' if source.endswith(chr(10)) else chr(10)}{fence}\n\n"
+
+
+def bundle(
+    task, root=".", budget=8000, pins=(), patterns=(), model=None, prefer_changes=True
+):
+    terms = words(task)
+    if not terms or budget < 0:
+        raise ValueError("Supply task keywords and a nonnegative budget")
+    base = git_root(root)
+    rows, skipped, ignored = inventory(root, patterns, model, terms - STOP or terms)
+    priority = {name: i for i, name in enumerate(dict.fromkeys(pins))}
+    if priority.keys() - {r["path"] for r in rows}:
+        raise ValueError(
+            "Pinned path unavailable. Use tracked, eligible repository-relative paths"
+        )
+    changed = changed_paths(base) if prefer_changes else set()
+    recent = recent_paths(base) if prefer_changes else set()
+    add_dependencies(rows)
+    for row in rows:
+        if row["path"] in changed and row["_score"]:
+            row["_score"] += 6
+            row["_why"].append("working tree or index change")
+        elif row["path"] in recent and row["_score"]:
+            row["_score"] += 2
+            row["_why"].append("changed in last five commits")
+    rows.sort(
+        key=lambda r: (
+            priority.get(r["path"], len(priority)),
+            bool(r["flags"]),
+            -r["_score"],
+            r["tokens"],
+            r["path"],
+        )
+    )
+    markdown = ""
+    included, excluded, seen = [], [], {}
+    used = 0
+    for row in rows:
+        name = row["path"]
+        pinned = name in priority
+
+        def omit(reason, name=name, pinned=pinned):
+            if pinned:
+                raise ValueError(f"Pinned file {name!a} cannot be included: {reason}")
+            excluded.append({"path": name, "reason": reason})
+
+        if not pinned and not row["_score"]:
+            omit("no task match")
+            continue
+        path = base / name
+        if path.resolve() != path or not path.is_file():
+            raise ValueError("File changed during preview. Retry")
+        data = path.read_bytes()
+        if hashlib.sha256(data).digest() != row["_digest"]:
+            raise ValueError("File changed during preview. Retry")
+        if sensitive(name, data):
+            omit("possible sensitive file")
+            continue
+        if row["_digest"] in seen:
+            original = seen[row["_digest"]]
+            if pinned:
+                raise ValueError(f"Duplicate pins: {name!a} and {original!a}")
+            omit("duplicate of " + original)
+            continue
+        try:
+            source = data.decode("utf8")
+        except UnicodeDecodeError:
+            omit("invalid UTF-8")
+            continue
+        for mode in ("full", "outline"):
+            if mode == "outline":
+                if pinned:
+                    break
+                source = outline(name, source)
+                if not source:
+                    break
+            candidate = markdown + render(name, mode, source)
+            count = (
+                len(model.encode(candidate, add_special_tokens=False).ids)
+                if model
+                else (len(candidate.encode()) + 3) // 4
+            )
+            if count <= budget:
+                markdown, used = candidate, count
+                seen[row["_digest"]] = name
+                included.append(
+                    {
+                        "path": name,
+                        "mode": mode,
+                        "reasons": (["pinned"] if pinned else []) + row["_why"],
+                        "flags": row["flags"],
+                    }
+                )
+                break
+        if name != seen.get(row["_digest"]):
+            omit("over budget")
+    return {
+        "included": included,
+        "excluded": excluded,
+        "skipped": skipped,
+        "ignored": ignored,
+        "tokens": used,
+        "remaining": budget - used,
+        "counting": "local tokenizer" if model else "bytes/4",
+        "markdown": markdown,
+    }
+
+
+def bundle_cli(argv):
+    parser = argparse.ArgumentParser(
+        prog="context-weigh bundle",
+        description="Preview a Markdown bundle. Write only with --output.",
+    )
+    parser.add_argument("task")
+    parser.add_argument("--root", default=".")
+    parser.add_argument("--budget", type=int, default=8000)
+    parser.add_argument("--pin", action="append", default=[])
+    parser.add_argument("--match", action="append", default=[])
+    parser.add_argument("--tokenizer")
+    parser.add_argument("--no-prefer-changes", action="store_true")
+    parser.add_argument("--output", type=Path)
+    parser.add_argument(
+        "--json", action="store_true", help="Manifest only, excludes source"
+    )
+    args = parser.parse_args(argv)
+    try:
+        result = bundle(
+            args.task,
+            args.root,
+            args.budget,
+            args.pin,
+            args.match,
+            tokenizer(args.tokenizer),
+            not args.no_prefer_changes,
+        )
+        content = result.pop("markdown")
+        if args.output:
+            if not content:
+                parser.error("No files fit. No output created")
+            with open(
+                args.output,
+                "xb",
+                opener=lambda path, flags: os.open(path, flags, 0o600),
+            ) as stream:
+                stream.write(content.encode())
+        if args.json:
+            print(json.dumps(result))
+        else:
+            print(
+                f"{result['tokens']} tokens ({result['counting']}), {result['remaining']} remaining | {result['ignored']} ignored | {result['skipped']} skipped"
+            )
+            for item in result["included"]:
+                print(
+                    f"{item['mode']} {item['path']!a}: {', '.join(item['reasons'] + item['flags'])!a}"
+                )
+            for item in result["excluded"]:
+                print(f"Skip {item['path']!a}: {item['reason']!a}")
+            if args.output:
+                print(f"Wrote {str(args.output)!a}")
+            else:
+                print(ascii_preview(content))
+    except FileExistsError:
+        parser.error("Output exists. Choose a new path")
+    except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+        parser.error(str(exc))
+    return 0
+
+
+def ascii_preview(content):
+    return re.sub(
+        r"[\x00-\x08\x0b-\x1f\x7f-\x9f]", lambda m: repr(m.group())[1:-1], content
+    )
+
+
+def staged_cli(argv):
+    parser = argparse.ArgumentParser(
+        prog="context-weigh staged",
+        description="Check full sizes of added or modified index blobs, including binary files",
+    )
+    parser.add_argument("--root", default=".")
+    parser.add_argument("--budget", type=int, default=8000)
+    args = parser.parse_args(argv)
+    if args.budget < 0:
+        parser.error("Use a nonnegative budget")
+    try:
+        git = ["git", "-C", git_root(args.root)]
+        raw = subprocess.check_output(
+            [
+                *git,
+                "diff",
+                "--cached",
+                "--raw",
+                "--no-abbrev",
+                "--no-renames",
+                "--diff-filter=AMT",
+                "-z",
+                "--",
+            ]
+        )
+        objects = []
+        for header in raw.split(b"\0")[:-1:2]:
+            _, mode, _, oid, _ = header.split()
+            if mode.startswith(b"100"):
+                objects.append(oid + b"\n")
+        sizes = subprocess.check_output(
+            [*git, "cat-file", "--batch-check=%(objectsize)"], input=b"".join(objects)
+        )
+        tokens = (sum(map(int, sizes.splitlines())) + 3) // 4
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        parser.error("Cannot read the Git index")
+    print(f"{len(objects)} staged files | ~{tokens} tokens | budget {args.budget}")
+    return int(tokens > args.budget)
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["staged"]:
+        return staged_cli(argv[1:])
+    if argv[:1] == ["bundle"]:
+        return bundle_cli(argv[1:])
     selecting = argv[:1] == ["select"]
     parser = argparse.ArgumentParser(
         description=__doc__,
-        epilog="For task selection run: context-weigh select --help",
+        epilog="Commands: select, bundle, staged. Run context-weigh COMMAND --help",
     )
     if selecting:
         argv.pop(0)
