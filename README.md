@@ -1,6 +1,16 @@
-# context-weigh
+# Context Weigh
 
-Choose files for a coding task before you spend your prompt budget. Context Weigh runs locally with Python 3.9+ and modern Git. The core needs no packages, network connection or API key.
+Give Context Weigh a coding task and a token budget. It suggests which files to share with your coding assistant, explains each choice and shows you what didn't fit.
+
+It runs locally with Python 3.9+ and modern Git. The core tool needs no third-party packages, network connection or API key.
+
+## Why I built it
+
+I'm [Monika](https://github.com/ontaraai1207). I kept hitting usage limits while coding with Codex, and I wanted to see where the space in my prompts was going. So I wrote a Python script that listed the largest files in my Git repo.
+
+That list answered one question and left me with a harder one. If I'm fixing a login bug and the file that handles sessions is huge, do I leave it out?
+
+That's why I added `select`. Now I can search for a specific function like `createSession`, see which files mention or define it, and check whether an important file fell outside my budget. If I know I'll need the session file, I can pin it with `bundle` and preview exactly what I'd be sharing.
 
 ## Try it
 
@@ -87,13 +97,18 @@ Create `.contextweighignore` at the Git root. Git applies its exclude pattern sy
 
 Only tracked working-tree files in scope are considered, including local edits. Missing or unreadable files, symlinks, directories and files containing a zero byte are skipped. This check can miss some binaries or exclude UTF-16 text. Scanning reads full files for duplicate detection. Reports can reveal filenames and task terms. Review them before sharing.
 
-## Author
+## What's changed since the first version
 
-I'm [Monika](https://github.com/ontaraai1207), a builder from India who's new to open source. I've used ChatGPT for years to explore startup ideas and learn how to build them. Now I'm using Codex to turn small problems I run into along the way into tools other people can use.
+I still use the size report when I want a quick overview. Two updates changed how I use the tool for an actual fix.
 
-I built Context Weigh because I kept hitting usage limits while coding. Before sharing a project with an AI assistant, I wanted to know which files would take up most of the prompt. A simple list ranked by size helps me decide what to include and what to leave out.
+- In [0.3.0](https://github.com/ontaraai1207/context-weigh/commit/db333fa8972fd9297e58cc7237353a29c02a2523), I added task-based selection, import tracking and duplicate detection. I could finally ask which files would fit together in one prompt. I also added cost estimates and support for local tokenizers.
+- In [0.5.0](https://github.com/ontaraai1207/context-weigh/commit/415051e3f4b3354b5e103b081df9ef5770894f34), I added Markdown bundles. Now I can pin a file I know matters, give recent edits priority and preview the result before saving it. When a file is too large, even a short outline of its functions can help me decide what to look at next.
+
+The test suite has grown from 5 to 37 cases. One detail I care about is counting the Markdown headings and code fences too. It's frustrating to choose files that just fit and then go over budget as soon as you put the prompt together.
 
 ## Contributing
+
+I'm especially interested in cases where the shortlist misses a file you knew was relevant. [Open an issue](https://github.com/ontaraai1207/context-weigh/issues) with a small example of the task, the budget and the file you expected to see.
 
 Run `python -m unittest -v`. Install both extras with `python -m pip install ".[models,mcp]"` on Python 3.10+ for tokenizer and MCP tests. For a bug report include your OS, Git version, command and a minimal synthetic example. Please omit private file names and source code. Pull requests with regression tests are welcome.
 
