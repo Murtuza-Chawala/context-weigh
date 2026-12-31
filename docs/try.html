@@ -1,0 +1,1343 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Context Weigh · Interactive demo</title>
+    <style>:root {
+  color-scheme: light;
+  --bg: #f5f6fa;
+  --paper: #fff;
+  --ink: #191c30;
+  --sub: #666b80;
+  --line: #e4e6ef;
+  --accent: #604be1;
+  --soft: #efedff;
+  --green: #08795c;
+  --danger: #b64132;
+  --track: #e9eaf2;
+  --shadow: 0 3px 7px #19233d04, 0 1px 2px #19233d03;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #10121a;
+  --paper: #191c28;
+  --ink: #f4f4fc;
+  --sub: #a9aec4;
+  --line: #303343;
+  --accent: #b1a6ff;
+  --soft: #302950;
+  --green: #69ddba;
+  --danger: #ff9a89;
+  --track: #303548;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    14px/1.5 Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.wrap {
+  width: min(1180px, 92%);
+  margin: auto;
+}
+header {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.bar,
+.row,
+.brand,
+.actions,
+.number,
+.local,
+.total,
+.meter,
+.tabs,
+.advice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bar {
+  height: 72px;
+  gap: 20px;
+}
+.brand {
+  font-weight: 720;
+  font-size: 18px;
+  letter-spacing: -0.65px;
+  white-space: nowrap;
+  gap: 10px;
+}
+.divider {
+  width: 1px;
+  height: 22px;
+  background: var(--line);
+}
+#repo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--sub);
+  font: 13px monospace;
+}
+.local {
+  margin-left: auto;
+  gap: 7px;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.local i {
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: #18b892;
+  box-shadow: 0 0 0 4px #18b89217;
+}
+.row,
+.advice {
+  justify-content: space-between;
+}
+.heading {
+  margin: 34px 0 24px;
+  flex-wrap: wrap;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(26px, 3vw, 33px);
+  letter-spacing: -1.35px;
+  line-height: 1.25;
+  margin-bottom: 6px;
+}
+h2 {
+  font-size: 17px;
+  letter-spacing: -0.45px;
+  font-weight: 650;
+}
+#status,
+.muted,
+small,
+#tips,
+#caption,
+.paging,
+footer,
+#summary {
+  color: var(--sub);
+  font-size: 13px;
+}
+button,
+input,
+select,
+.number {
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 9px;
+  color: var(--ink);
+  padding: 9px 13px;
+  min-width: 0;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-weight: 600;
+  transition:
+    filter 0.15s,
+    background 0.15s;
+}
+button:hover:enabled {
+  filter: brightness(0.94);
+  border-color: var(--accent);
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+button svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon {
+  padding: 9px;
+  border-radius: 50%;
+}
+.primary {
+  background: #604be1;
+  color: white;
+  border-color: #604be1;
+  box-shadow: 0 2px 4px #604be12a;
+  padding: 10px 16px;
+}
+.link {
+  color: var(--accent);
+  border: 0;
+  background: none;
+  padding: 2px;
+}
+:focus-visible {
+  outline: 3px solid #8b85ff;
+  outline-offset: 2px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(345px, 1fr);
+  gap: 18px;
+}
+.card,
+dialog {
+  border-radius: 17px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 23px 25px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.tabs {
+  background: var(--bg);
+  gap: 0;
+  border-radius: 9px;
+  padding: 3px;
+}
+.tabs button {
+  color: var(--sub);
+  padding: 5px 13px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  font-size: 12px;
+}
+.tabs [aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 1px 4px #20224920;
+}
+.total {
+  gap: 8px;
+  font-size: 13px;
+  color: var(--sub);
+  margin: 7px 0 16px;
+  flex-wrap: wrap;
+}
+.total strong,
+.reading strong {
+  font-size: 30px;
+  letter-spacing: -1px;
+  color: var(--ink);
+  line-height: 1.25;
+}
+#count {
+  border-left: 1px solid var(--line);
+  padding-left: 10px;
+  margin-left: 4px;
+}
+#map {
+  height: 244px;
+  position: relative;
+  margin: 0 -2px;
+  border-radius: 13px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.tile {
+  position: absolute;
+  border: 2px solid var(--paper) !important;
+  color: #fff;
+  border-radius: 9px;
+  align-items: flex-start;
+  justify-content: flex-end;
+  flex-direction: column;
+  padding: 12px;
+  gap: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: left;
+  box-shadow: inset 0 0 35px #0b08300c;
+}
+.tile:focus-visible {
+  outline-offset: -5px;
+  outline-color: white;
+}
+.tile span,
+.tile b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tile b {
+  font-size: 14px;
+  letter-spacing: -0.2px;
+}
+.tile span {
+  font-weight: 450;
+  font-size: 12px;
+}
+.tile[aria-pressed="false"] {
+  opacity: 0.46;
+  filter: saturate(0.58);
+}
+.tile[aria-pressed="mixed"] {
+  opacity: 0.76;
+}
+.tile.small {
+  padding: 4px;
+}
+.small span,
+.tile.tiny b {
+  display: none;
+}
+#caption {
+  margin-top: 12px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.number {
+  padding: 6px 9px;
+  gap: 5px;
+  color: var(--sub);
+  font-size: 12px;
+}
+#limit {
+  padding: 0;
+  border: 0;
+  font-weight: 650;
+  width: 80px;
+  text-align: right;
+  font-size: 14px;
+}
+.meter {
+  justify-content: space-evenly;
+  gap: 18px;
+  margin: 30px 0;
+}
+.ring {
+  --tone: var(--accent);
+  border-radius: 50%;
+  width: 132px;
+  aspect-ratio: 1;
+  background: conic-gradient(var(--tone) var(--used, 0%), var(--track) 0);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.ring div {
+  width: 83%;
+  height: 83%;
+  border-radius: 50%;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.ring strong {
+  font-size: 24px;
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+.reading {
+  display: grid;
+  font-size: 13px;
+  color: var(--sub);
+  gap: 3px;
+}
+.reading b {
+  margin-top: 7px;
+  color: var(--green);
+  font-size: 12px;
+}
+.over,
+.reading b.over,
+#error {
+  color: var(--danger);
+}
+.compare {
+  font-size: 13px;
+}
+.track {
+  height: 7px;
+  background: var(--track);
+  border-radius: 6px;
+  margin: 7px 0 15px;
+  overflow: hidden;
+}
+#fill {
+  background: var(--accent);
+  height: 100%;
+  transition: width 0.2s;
+}
+.saving {
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+  color: var(--green);
+  font-weight: 600;
+  font-size: 13px;
+}
+.lower {
+  margin-top: 18px;
+}
+#stack,
+#legend,
+#legend span {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+#stack {
+  margin: 18px 0 14px;
+  height: 12px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--track);
+}
+#stack i {
+  height: 100%;
+}
+#legend {
+  gap: 9px 22px;
+  flex-wrap: wrap;
+}
+#legend span {
+  gap: 7px;
+  font-size: 13px;
+}
+#legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+#legend b {
+  color: var(--sub);
+  font-weight: 500;
+}
+#tips {
+  margin-top: 4px;
+}
+#cleanup {
+  color: var(--accent);
+  background: var(--soft);
+  border: 0;
+}
+#picked {
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 0;
+  margin-left: 8px;
+}
+.table {
+  overflow: auto;
+  margin: 18px -25px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+th,
+td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  background: var(--bg);
+  color: var(--sub);
+  font-weight: 550;
+}
+th .link {
+  color: inherit;
+  font-weight: inherit;
+}
+td:first-child,
+th:first-child {
+  padding-left: 24px;
+  width: 48px;
+}
+td:last-child,
+th:last-child {
+  text-align: right;
+  padding-right: 25px;
+}
+td:nth-child(2) {
+  font: 13px monospace;
+  overflow-wrap: anywhere;
+  min-width: 170px;
+  max-width: 430px;
+}
+td:nth-child(4) {
+  color: var(--sub);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+input[type="checkbox"] {
+  accent-color: #6856e8;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  vertical-align: middle;
+  cursor: pointer;
+}
+tr:hover {
+  background: var(--bg);
+}
+.paging {
+  padding-top: 15px;
+}
+.paging button {
+  font-size: 12px;
+  padding: 6px 10px;
+}
+#error {
+  padding: 14px;
+  background: var(--paper);
+  border-left: 3px solid;
+  margin-bottom: 15px;
+}
+footer {
+  text-align: center;
+  padding: 28px 0 45px;
+}
+dialog {
+  width: min(840px, 94%);
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #11122b77;
+  backdrop-filter: blur(4px);
+}
+pre {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 16px;
+  max-height: 55vh;
+  overflow: auto;
+  border-radius: 10px;
+  font-size: 13px;
+}
+#summary {
+  margin-top: 10px;
+}
+@media (max-width: 920px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .meter {
+    justify-content: center;
+    gap: 42px;
+  }
+  .bar {
+    gap: 12px;
+  }
+  .tools {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 620px) {
+  .card {
+    padding: 17px;
+  }
+  .bar {
+    height: 61px;
+  }
+  .divider,
+  #repo {
+    display: none;
+  }
+  .local {
+    font-size: 11px;
+  }
+  .brand {
+    font-size: 16px;
+    gap: 7px;
+  }
+  .brand svg {
+    width: 27px;
+  }
+  .heading {
+    margin: 23px 0 16px;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .tools .actions {
+    width: 100%;
+  }
+  .tools input {
+    width: 55%;
+  }
+  .tools select {
+    flex: 1;
+  }
+  .advice {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .table {
+    margin: 14px -17px 0;
+  }
+  .number {
+    padding: 5px;
+  }
+  #limit {
+    width: 68px;
+  }
+  .meter {
+    gap: 18px;
+  }
+  .ring {
+    width: 115px;
+  }
+  .reading strong,
+  .total strong {
+    font-size: 25px;
+  }
+  #count {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .total {
+    gap: 5px;
+  }
+  #map {
+    height: 254px;
+  }
+  .tile {
+    padding: 7px;
+  }
+  .tile b {
+    font-size: 12px;
+  }
+  .tile span {
+    font-size: 11px;
+  }
+  .tabs button {
+    padding: 5px 9px;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  .row {
+    gap: 7px;
+  }
+  .paging {
+    font-size: 11px;
+  }
+  .paging button {
+    padding: 6px;
+  }
+  #legend {
+    gap: 8px 13px;
+  }
+  .reading {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+button,
+input:not([type="checkbox"]),
+select {
+  appearance: none;
+}
+select {
+  cursor: pointer;
+}
+.dark button:not(.primary, .tile, .link, #cleanup),
+.dark .tabs [aria-pressed="true"] {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+.dark .tabs [aria-pressed="false"] {
+  background: transparent !important;
+  color: var(--sub) !important;
+}
+.tile[aria-pressed="false"] {
+  opacity: 1;
+  background: #5c6375 !important;
+  color: white;
+  text-decoration: line-through;
+  filter: none;
+}
+.dark .tile[aria-pressed="false"] {
+  background: #35394a !important;
+}
+#summary.over {
+  color: var(--danger);
+}
+
+.sample {padding:12px 0;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+.sample a {color:var(--accent);font-weight:600}
+.sample strong {margin-right:auto}
+</style>
+    <!-- Generated by tools/build_demo.py -->
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="#6756ef" />
+            <path d="m6 12 10-5 10 5-10 5z" fill="white" />
+            <path
+              d="m6 16 10 5 10-5M6 20l10 5 10-5"
+              fill="none"
+              stroke="white"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            /></svg
+          >Context Weigh
+        </div>
+        <span class="divider"></span><span id="repo">Repository</span>
+        <span class="local"><i></i>Demo</span>
+        <button
+          id="theme"
+          class="icon"
+          aria-label="Toggle color theme"
+          title="Toggle color theme"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M20 14A9 9 0 0 1 10 4a9 9 0 1 0 10 10Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <nav class="sample" aria-label="Demo links">
+        <strong>Try the dashboard · No uploads</strong>
+        <a href="./#install">Use your own repo locally ↗</a>
+        <a href="https://github.com/ontaraai1207/context-weigh/issues/new/choose">Give feedback ↗</a>
+      </nav>
+      <div class="row heading">
+        <div>
+          <h1>Context overview</h1>
+          <div id="status" role="status">Scanning tracked files…</div>
+        </div>
+        <div class="actions">
+          <button id="refresh">
+            <svg viewBox="0 0 24 24">
+              <path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" /></svg
+            >Reset
+          </button>
+          <button id="preview" class="primary" disabled>
+            <svg viewBox="0 0 24 24">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg
+            >Preview &amp; export
+          </button>
+        </div>
+      </div>
+      <div role="alert" id="error" hidden></div>
+      <section class="grid">
+        <div class="card visual">
+          <div class="row">
+            <h2>Token map</h2>
+            <div class="tabs">
+              <button id="files" aria-pressed="true">Files</button
+              ><button id="folders" aria-pressed="false">Folders</button>
+            </div>
+          </div>
+          <div class="total">
+            <strong id="total">—</strong> estimated tokens
+            <span id="count"></span>
+          </div>
+          <div id="map"></div>
+          <div id="caption">Select a tile to include or exclude its files.</div>
+        </div>
+        <div class="card budget">
+          <div class="row">
+            <h2>Context budget</h2>
+            <label class="number"
+              ><input
+                id="limit"
+                type="number"
+                min="1"
+                max="1000000000"
+                value="8000"
+                aria-label="Token budget"
+              />tok</label
+            >
+          </div>
+          <div class="meter">
+            <div class="ring" id="ring">
+              <div><strong id="percent">0%</strong><small>used</small></div>
+            </div>
+            <div class="reading">
+              <strong id="selected">—</strong> <span>with Markdown</span
+              ><b id="room"></b>
+            </div>
+          </div>
+          <div class="compare">
+            <div class="row">
+              <span>All file contents</span><b id="before">—</b>
+            </div>
+            <div class="track"></div>
+            <div class="row">
+              <span>Selected contents</span><b id="after">—</b>
+            </div>
+            <div class="track"><div id="fill"></div></div>
+          </div>
+          <div class="row saving">
+            <span id="saved"></span
+            ><button class="link" id="fit">Fit to budget</button>
+          </div>
+        </div>
+      </section>
+      <section class="card lower">
+        <div class="row">
+          <h2>Token distribution</h2>
+          <span class="muted">By language</span>
+        </div>
+        <div id="stack"></div>
+        <div id="legend"></div>
+      </section>
+      <section class="card lower advice">
+        <div>
+          <h2>Recommendations</h2>
+          <p id="tips"></p>
+        </div>
+        <button id="cleanup">Remove flagged files</button>
+      </section>
+      <section class="card lower library">
+        <div class="row tools">
+          <div>
+            <h2>File explorer <span id="picked"></span></h2>
+          </div>
+          <div class="actions">
+            <input
+              id="search"
+              type="search"
+              placeholder="Search files…"
+              aria-label="Search files"
+            /><select id="filter" aria-label="Filter files">
+              <option value="">All files</option>
+              <option value="selected">Selected</option>
+              <option value="flagged">Flagged</option>
+              <option value="duplicates">Duplicates</option>
+              <option value="private">Protected</option>
+            </select>
+          </div>
+        </div>
+        <div class="table">
+          <table>
+            <thead>
+              <tr>
+                <th>
+                  <input
+                    type="checkbox"
+                    id="all"
+                    aria-label="Select all matching files"
+                  />
+                </th>
+                <th><button id="sortName" class="link">File path</button></th>
+                <th>Language</th>
+                <th>Review</th>
+                <th><button id="sortTokens" class="link">Tokens ↓</button></th>
+              </tr>
+            </thead>
+            <tbody id="body"></tbody>
+          </table>
+        </div>
+        <div class="row paging">
+          <span id="range"></span>
+          <div class="actions">
+            <button id="prev">Previous</button><button id="next">Next</button>
+          </div>
+        </div>
+      </section>
+      <footer>
+        Estimates use 4 bytes per token. Preview includes Markdown overhead.
+        Review all content before sharing.
+      </footer>
+    </main>
+    <dialog id="dialog">
+      <div class="row">
+        <h2>Bundle preview</h2>
+        <button id="close">Close</button>
+      </div>
+      <p id="summary"></p>
+      <pre id="source"></pre>
+      <div class="row">
+        <small>Review for secrets before sharing.</small
+        ><button id="download" class="primary">Download Markdown</button>
+      </div>
+    </dialog>
+  <script>"use strict";
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n.toLocaleString("en-US");
+const sum = (files) => files.reduce((a, f) => a + f.bytes, 0);
+const tokens = (files) => Math.ceil(sum(files) / 4);
+const colors = [
+  "#6552dc",
+  "#3872ce",
+  "#17857e",
+  "#9660cd",
+  "#ad536f",
+  "#487599",
+  "#5160b3",
+  "#73758c",
+];
+const session = location.hash.slice(1);
+const pageSize = 40;
+let data,
+  files = [],
+  picked = new Set(),
+  page = 0,
+  folderMode = false,
+  sort = "tokens",
+  ascending = false,
+  busy = false;
+let groups = [],
+  current = [],
+  snapshot = "";
+function element(tag, text) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function error(message = "") {
+  $("error").textContent = message;
+  $("error").hidden = !message;
+}
+
+const [sample, parts] = [{"budget": 240, "files": [{"bundle_bytes": 2660, "bytes": 2619, "flags": ["lockfile"], "folder": ".", "invalid_utf8": false, "language": "JSON", "path": "package-lock.json", "sensitive": false, "tokens": 655}, {"bundle_bytes": 858, "bytes": 821, "flags": [], "folder": "data", "invalid_utf8": false, "language": "Other", "path": "data/books.csv", "sensitive": false, "tokens": 206}, {"bundle_bytes": 266, "bytes": 224, "flags": [], "folder": "tests", "invalid_utf8": false, "language": "Python", "path": "tests/test_loans.py", "sensitive": false, "tokens": 56}, {"bundle_bytes": 204, "bytes": 165, "flags": [], "folder": "library", "invalid_utf8": false, "language": "Python", "path": "library/loans.py", "sensitive": false, "tokens": 42}, {"bundle_bytes": 186, "bytes": 145, "flags": [], "folder": "library", "invalid_utf8": false, "language": "Python", "path": "library/catalog.py", "sensitive": false, "tokens": 37}, {"bundle_bytes": 94, "bytes": 62, "flags": [], "folder": ".", "invalid_utf8": false, "language": "Markdown", "path": "README.md", "sensitive": false, "tokens": 16}], "name": "book-club"}, {"README.md": "## \"README.md\" (full)\n\n```\n# Book club\n\nRun python -m unittest to check the loan period.\n```\n\n", "data/books.csv": "## \"data/books.csv\" (full)\n\n```\nid,title,year\n1,Tales of the sea vol. 1,1981\n2,Tales of the sea vol. 2,1982\n3,Tales of the sea vol. 3,1983\n4,Tales of the sea vol. 4,1984\n5,Tales of the sea vol. 5,1985\n6,Tales of the sea vol. 6,1986\n7,Tales of the sea vol. 7,1987\n8,Tales of the sea vol. 8,1988\n9,Tales of the sea vol. 9,1989\n10,Tales of the sea vol. 10,1990\n11,Tales of the sea vol. 11,1991\n12,Tales of the sea vol. 12,1992\n13,Tales of the sea vol. 13,1993\n14,Tales of the sea vol. 14,1994\n15,Tales of the sea vol. 15,1995\n16,Tales of the sea vol. 16,1996\n17,Tales of the sea vol. 17,1997\n18,Tales of the sea vol. 18,1998\n19,Tales of the sea vol. 19,1999\n20,Tales of the sea vol. 20,2000\n21,Tales of the sea vol. 21,2001\n22,Tales of the sea vol. 22,2002\n23,Tales of the sea vol. 23,2003\n24,Tales of the sea vol. 24,2004\n25,Tales of the sea vol. 25,2005\n```\n\n", "library/catalog.py": "## \"library/catalog.py\" (full)\n\n```\ndef find_by_title(books, query):\n    needle = query.strip().casefold()\n    return [book for book in books if needle in book[\"title\"].casefold()]\n```\n\n", "library/loans.py": "## \"library/loans.py\" (full)\n\n```\nfrom datetime import timedelta\n\n\ndef due_date(borrowed, days=14):\n    \"\"\"Return the last day a member may keep a book.\"\"\"\n    return borrowed + timedelta(days=days)\n```\n\n", "package-lock.json": "## \"package-lock.json\" (full)\n\n```\n{\n  \"name\": \"book-club\",\n  \"lockfileVersion\": 3,\n  \"packages\": {\n    \"node_modules/sample-0\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-1\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-2\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-3\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-4\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-5\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-6\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-7\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-8\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-9\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-10\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-11\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-12\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-13\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-14\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-15\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-16\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-17\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-18\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-19\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-20\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-21\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-22\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-23\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-24\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-25\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-26\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-27\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-28\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-29\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-30\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-31\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-32\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-33\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-34\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-35\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-36\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-37\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-38\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-39\": {\n      \"version\": \"1.0.0\"\n    }\n  }\n}\n```\n\n", "tests/test_loans.py": "## \"tests/test_loans.py\" (full)\n\n```\nimport unittest\nfrom datetime import date\n\nfrom library.loans import due_date\n\n\nclass LoanTests(unittest.TestCase):\n    def test_month_boundary(self):\n        self.assertEqual(due_date(date(2026, 1, 28)), date(2026, 2, 11))\n```\n\n"}];
+async function request(path, body) {
+  if (path === "/scan") return sample;
+  const markdown = body.paths.map(name => parts[name]).join("");
+  return { markdown, tokens: Math.ceil(new TextEncoder().encode(markdown).length / 4) };
+}
+function limit() {
+  return $("limit").validity.valid && $("limit").valueAsNumber > 0
+    ? $("limit").valueAsNumber
+    : 0;
+}
+function flagged(f) {
+  return f.flags.length || f.duplicate_of;
+}
+function selectable(f) {
+  return !f.sensitive && !f.invalid_utf8;
+}
+function mark(list, value) {
+  for (const f of list)
+    if (selectable(f)) {
+      if (value) picked.add(f.path);
+      else picked.delete(f.path);
+    }
+  update();
+}
+function groupBy(key) {
+  const map = new Map();
+  for (const f of files) {
+    if (!map.has(f[key]))
+      map.set(f[key], { name: f[key], files: [], bytes: 0 });
+    const group = map.get(f[key]);
+    group.files.push(f);
+    group.bytes += f.bytes;
+  }
+  return [...map.values()].sort((a, b) => b.bytes - a.bytes);
+}
+function compact(list, n) {
+  if (list.length <= n) return list;
+  const rest = list.slice(n - 1).flatMap((g) => g.files);
+  return [
+    ...list.slice(0, n - 1),
+    {
+      name: "Remaining " + (list.length - n + 1),
+      files: rest,
+      bytes: sum(rest),
+    },
+  ];
+}
+function distribution() {
+  $("legend").replaceChildren();
+  $("stack").replaceChildren();
+  const total = sum(files);
+  compact(groupBy("language"), 8).forEach((g, i) => {
+    const block = element("i"),
+      label = element("span");
+    block.style.background = colors[i];
+    label.append(
+      block.cloneNode(),
+      document.createTextNode(g.name),
+      element("b", ((100 * g.bytes) / (total || 1)).toFixed(1) + "%"),
+    );
+    block.style.flex = g.bytes + " 1 0%";
+    block.title = g.name + " · " + fmt(tokens(g.files)) + " tokens";
+    $("stack").append(block);
+    $("legend").append(label);
+  });
+}
+function caption() {
+  $("caption").textContent =
+    "Tile area shows file size. Click to change selection. Dimmed tiles are excluded.";
+}
+function drawMap() {
+  const map = $("map");
+  map.replaceChildren();
+  const items = compact(
+    groupBy(folderMode ? "folder" : "path").filter((g) => g.bytes),
+    map.clientWidth < 500 ? 7 : 12,
+  );
+  groups = [];
+  if (!items.length) {
+    map.textContent = "No non-empty tracked text files in this scope.";
+    return;
+  }
+  function split(list, x, y, w, h) {
+    if (list.length === 1) {
+      const group = list[0],
+        tile = element("button"),
+        name = group.name;
+      const label =
+        name === "." ? "Root" : folderMode ? name : name.split("/").pop();
+      tile.className =
+        "tile" +
+        (w < 88 || h < 65 ? " small" : "") +
+        (w < 42 || h < 30 ? " tiny" : "");
+      const color = colors[groups.length % colors.length];
+      Object.assign(tile.style, {
+        left: x + "px",
+        top: y + "px",
+        width: w + "px",
+        height: h + "px",
+        background:
+          "linear-gradient(130deg," +
+          color +
+          "," +
+          color +
+          " 56%,color-mix(in srgb," +
+          color +
+          " 86%,black))",
+      });
+      tile.append(
+        element("b", label),
+        element("span", fmt(tokens(group.files)) + " tok"),
+      );
+      tile.title = name + " · " + fmt(tokens(group.files)) + " tokens";
+      tile.setAttribute("aria-label", tile.title);
+      const available = group.files.filter(selectable);
+      tile.disabled = !available.length;
+      tile.onclick = () =>
+        mark(available, !available.every((f) => picked.has(f.path)));
+      tile.onmouseenter = tile.onfocus = () => {
+        $("caption").textContent =
+          tile.title + (tile.disabled ? " · Protected" : "");
+      };
+      tile.onmouseleave = tile.onblur = caption;
+      groups.push({ tile, available });
+      map.append(tile);
+      return;
+    }
+    const total = sum(list);
+    let partial = 0,
+      k = 0;
+    do {
+      partial += list[k++].bytes;
+    } while (k < list.length - 1 && partial + list[k].bytes / 2 < total / 2);
+    const fraction = partial / total;
+    if (w >= h) {
+      split(list.slice(0, k), x, y, w * fraction, h);
+      split(list.slice(k), x + w * fraction, y, w * (1 - fraction), h);
+    } else {
+      split(list.slice(0, k), x, y, w, h * fraction);
+      split(list.slice(k), x, y + h * fraction, w, h * (1 - fraction));
+    }
+  }
+  split(items, 0, 0, map.clientWidth, map.clientHeight);
+  highlight();
+}
+function highlight() {
+  for (const { tile, available } of groups) {
+    const n = available.filter((f) => picked.has(f.path)).length;
+    tile.setAttribute(
+      "aria-pressed",
+      !n ? "false" : n === available.length ? "true" : "mixed",
+    );
+  }
+}
+function table() {
+  const q = $("search").value.toLowerCase(),
+    filter = $("filter").value;
+  current = files.filter(
+    (f) =>
+      f.path.toLowerCase().includes(q) &&
+      (!filter ||
+        (filter === "selected" && picked.has(f.path)) ||
+        (filter === "flagged" && flagged(f)) ||
+        (filter === "duplicates" && f.duplicate_of) ||
+        (filter === "private" && f.sensitive)),
+  );
+  if (sort === "name") current.sort((a, b) => a.path.localeCompare(b.path));
+  if ((sort === "name" && !ascending) || (sort === "tokens" && ascending))
+    current.reverse();
+  page = Math.min(page, Math.max(0, Math.ceil(current.length / pageSize) - 1));
+  const start = page * pageSize,
+    subset = current.slice(start, start + pageSize);
+  const eligible = current.filter(selectable),
+    count = eligible.filter((f) => picked.has(f.path)).length;
+  $("all").disabled = !eligible.length;
+  $("all").checked = count > 0 && count === eligible.length;
+  $("all").indeterminate = count > 0 && count < eligible.length;
+  $("body").replaceChildren();
+  for (const f of subset) {
+    const tr = element("tr"),
+      td = element("td"),
+      cb = element("input");
+    cb.type = "checkbox";
+    cb.checked = picked.has(f.path);
+    cb.disabled = !selectable(f);
+    cb.setAttribute("aria-label", f.path);
+    cb.onchange = () => {
+      const index = tr.sectionRowIndex;
+      mark([f], cb.checked);
+      const inputs = [...$("body").querySelectorAll("input")];
+      const target =
+        inputs.find((el) => el.getAttribute("aria-label") === f.path) ||
+        inputs.slice(index).find((el) => !el.disabled) ||
+        inputs.slice(0, index).reverse().find((el) => !el.disabled) ||
+        $("filter");
+      target.focus({ preventScroll: true });
+    };
+    td.append(cb);
+    const message = f.invalid_utf8
+      ? "Non-UTF-8"
+      : f.sensitive
+        ? "Protected · review locally"
+        : f.duplicate_of
+          ? "Copy of " + f.duplicate_of
+          : f.flags.join(", ") || "—";
+    tr.append(
+      td,
+      element("td", f.path),
+      element("td", f.language),
+      element("td", message),
+      element("td", fmt(f.tokens)),
+    );
+    $("body").append(tr);
+  }
+  $("range").textContent = current.length
+    ? start + 1 + "–" + (start + subset.length) + " of " + fmt(current.length)
+    : "No matching files";
+  $("prev").disabled = page === 0;
+  $("next").disabled = start + pageSize >= current.length;
+}
+function metrics() {
+  const chosen = files.filter((f) => picked.has(f.path));
+  const raw = tokens(chosen),
+    t = Math.ceil(chosen.reduce((s, f) => s + f.bundle_bytes, 0) / 4),
+    all = tokens(files),
+    budget = limit(),
+    pct = budget ? (100 * t) / budget : 0;
+  $("ring").style.setProperty("--used", Math.min(100, pct) + "%");
+  $("ring").style.setProperty(
+    "--tone",
+    pct > 100 ? "var(--danger)" : "var(--accent)",
+  );
+  $("percent").textContent = !budget
+    ? "—"
+    : pct > 999
+      ? "999%+"
+      : Math.round(pct) + "%";
+  $("room").textContent = !budget
+    ? "Enter a valid budget"
+    : fmt(Math.abs(budget - t)) + (t > budget ? " over budget" : " remaining");
+  $("room").classList.toggle("over", t > budget);
+  $("selected").textContent = fmt(t);
+  $("before").textContent = fmt(all);
+  $("after").textContent = fmt(raw);
+  $("fill").style.width = (all ? (100 * raw) / all : 0) + "%";
+  $("saved").textContent = fmt(all - raw) + " tokens removed";
+  $("picked").textContent = fmt(chosen.length) + " selected";
+  $("preview").disabled = busy || !chosen.length || !budget;
+  $("cleanup").disabled = !chosen.some(flagged);
+  $("fit").disabled = !budget || !chosen.length;
+}
+function update() {
+  highlight();
+  metrics();
+  table();
+}
+async function refresh() {
+  busy = true;
+  $("refresh").disabled = true;
+  metrics();
+  error();
+  try {
+    const next = await request("/scan");
+    if (!data) $("limit").value = next.budget;
+    const old = new Set(files.map((f) => f.path));
+    files = next.files;
+    picked = new Set(
+      files
+        .filter(
+          (f) =>
+            selectable(f) &&
+            (picked.has(f.path) || (!old.has(f.path) && !data)),
+        )
+        .map((f) => f.path),
+    );
+    data = next;
+    $("repo").textContent = data.name;
+    $("status").textContent = "Synthetic files only · Try Fit to budget, then Preview & export.";
+    $("total").textContent = fmt(tokens(files));
+    $("count").textContent = fmt(files.length) + " files";
+    const flaggedFiles = files.filter(flagged),
+      protectedCount = files.filter((f) => f.sensitive).length;
+    $("tips").textContent =
+      (flaggedFiles.length
+        ? fmt(flaggedFiles.length) +
+          " generated, vendor or duplicate candidates account for " +
+          fmt(tokens(flaggedFiles)) +
+          " tokens. Review before removing."
+        : "No generated files or exact duplicates detected.") +
+      " " +
+      protectedCount +
+      " potentially sensitive files blocked. " +
+      files.filter((f) => f.invalid_utf8).length +
+      " non-UTF-8 files unavailable.";
+    distribution();
+    drawMap();
+    caption();
+    update();
+  } catch (e) {
+    error(e.message);
+    $("status").textContent = "Scan failed. Check the terminal and refresh.";
+  } finally {
+    busy = false;
+    $("refresh").disabled = false;
+    metrics();
+  }
+}
+$("refresh").onclick = () => location.reload();
+$("cleanup").onclick = () => mark(files.filter(flagged), false);
+$("fit").onclick = () => {
+  let remaining = limit() * 4;
+  const next = new Set();
+  for (const f of files
+    .filter((f) => picked.has(f.path) && !flagged(f))
+    .sort((a, b) => a.bundle_bytes - b.bundle_bytes)) {
+    const estimate = f.bundle_bytes;
+    if (estimate <= remaining) {
+      next.add(f.path);
+      remaining -= estimate;
+    }
+  }
+  picked = next;
+  update();
+  $("caption").textContent =
+    "Kept smaller unflagged files first. Preview checks the final Markdown size.";
+};
+$("fit").title =
+  "Keep smaller unflagged files first, allowing for Markdown headings";
+$("all").onchange = () => mark(current, $("all").checked);
+$("limit").oninput = metrics;
+$("search").oninput = $("filter").onchange = () => {
+  page = 0;
+  table();
+};
+$("prev").onclick = () => {
+  page--;
+  table();
+};
+$("next").onclick = () => {
+  page++;
+  table();
+};
+for (const name of ["files", "folders"])
+  $(name).onclick = () => {
+    folderMode = name === "folders";
+    $("folders").setAttribute("aria-pressed", String(folderMode));
+    $("files").setAttribute("aria-pressed", String(!folderMode));
+    drawMap();
+    caption();
+  };
+for (const key of ["name", "tokens"])
+  $(key === "name" ? "sortName" : "sortTokens").onclick = () => {
+    ascending = sort === key ? !ascending : key === "name";
+    sort = key;
+    page = 0;
+    $("sortName").textContent =
+      "File path" + (key === "name" ? (ascending ? " ↑" : " ↓") : "");
+    $("sortTokens").textContent =
+      "Tokens" + (key === "tokens" ? (ascending ? " ↑" : " ↓") : "");
+    table();
+  };
+$("theme").onclick = () => document.documentElement.classList.toggle("dark");
+$("preview").onclick = async () => {
+  busy = true;
+  metrics();
+  error();
+  const budget = limit(),
+    revision = data.revision,
+    paths = files.filter((f) => picked.has(f.path)).map((f) => f.path);
+  $("refresh").disabled = true;
+  try {
+    const result = await request("/preview", { revision, paths });
+    snapshot = result.markdown;
+    const over = result.tokens > budget;
+    $("summary").textContent =
+      fmt(paths.length) +
+      " files · " +
+      fmt(result.tokens) +
+      " estimated tokens with Markdown" +
+      (over
+        ? " · " +
+          fmt(result.tokens - budget) +
+          " over budget. Reduce selection or raise the budget."
+        : "");
+    $("summary").classList.toggle("over", over);
+    $("download").disabled = over;
+    $("source").textContent = snapshot;
+    $("dialog").showModal();
+  } catch (e) {
+    error(e.message);
+  } finally {
+    busy = false;
+    $("refresh").disabled = false;
+    metrics();
+  }
+};
+$("download").onclick = () => {
+  const url = URL.createObjectURL(
+    new Blob([snapshot], { type: "text/markdown;charset=utf-8" }),
+  );
+  const link = element("a");
+  link.href = url;
+  link.download = "context.md";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+};
+$("close").onclick = () => $("dialog").close();
+$("dialog").onclose = () => {
+  snapshot = "";
+  $("source").textContent = "";
+  $("preview").focus({ preventScroll: true });
+};
+new ResizeObserver(drawMap).observe($("map"));
+refresh();
+</script></body>
+</html>

@@ -2,11 +2,13 @@
 
 # Context Weigh
 
-[Documentation](https://ontaraai1207.github.io/context-weigh/) · [Benchmarks](https://github.com/ontaraai1207/context-weigh/tree/main/benchmarks) · [Quickstart](https://github.com/ontaraai1207/context-weigh#try-it) · [Watch the demo](https://github.com/ontaraai1207/context-weigh/blob/main/docs/demo.gif) · [Integrations](https://github.com/ontaraai1207/context-weigh/blob/main/INTEGRATIONS.md) · [Contribute](https://github.com/ontaraai1207/context-weigh/blob/main/CONTRIBUTING.md) · [Changes](https://github.com/ontaraai1207/context-weigh/blob/main/CHANGELOG.md)
+[Try the dashboard without installing](https://ontaraai1207.github.io/context-weigh/try.html) · [Documentation](https://ontaraai1207.github.io/context-weigh/) · [Benchmarks](https://github.com/ontaraai1207/context-weigh/tree/main/benchmarks) · [Quickstart](https://github.com/ontaraai1207/context-weigh#try-it) · [Watch the demo](https://github.com/ontaraai1207/context-weigh/blob/main/docs/demo.gif) · [Integrations](https://github.com/ontaraai1207/context-weigh/blob/main/INTEGRATIONS.md) · [Contribute](https://github.com/ontaraai1207/context-weigh/blob/main/CONTRIBUTING.md) · [Changes](https://github.com/ontaraai1207/context-weigh/blob/main/CHANGELOG.md)
 
 Give Context Weigh a coding task and a token budget. It suggests which files to share with your coding assistant, explains each choice and shows you what didn't fit.
 
 It runs locally with Python 3.9+ and modern Git. The core tool needs no third-party packages, network connection or API key.
+
+Did the shortlist miss a file? [Share a small fictional example](https://github.com/ontaraai1207/context-weigh/issues/new?template=selection.yml) with the task, token limit and file you expected.
 
 ## Why I built it
 

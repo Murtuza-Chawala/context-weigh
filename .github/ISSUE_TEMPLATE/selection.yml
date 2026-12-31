@@ -14,3 +14,14 @@ body:
       label: Which file should move up or down, and why?
     validations:
       required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where did you discover Context Weigh? (optional)
+      options:
+        - GitHub
+        - Reddit
+        - Hacker News
+        - DEV Community
+        - LinkedIn
+        - Other

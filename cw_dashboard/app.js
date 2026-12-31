@@ -228,10 +228,15 @@ function table() {
     cb.disabled = !selectable(f);
     cb.setAttribute("aria-label", f.path);
     cb.onchange = () => {
+      const index = tr.sectionRowIndex;
       mark([f], cb.checked);
-      [...$("body").querySelectorAll("input")]
-        .find((el) => el.getAttribute("aria-label") === f.path)
-        ?.focus({ preventScroll: true });
+      const inputs = [...$("body").querySelectorAll("input")];
+      const target =
+        inputs.find((el) => el.getAttribute("aria-label") === f.path) ||
+        inputs.slice(index).find((el) => !el.disabled) ||
+        inputs.slice(0, index).reverse().find((el) => !el.disabled) ||
+        $("filter");
+      target.focus({ preventScroll: true });
     };
     td.append(cb);
     const message = f.invalid_utf8
@@ -454,6 +459,7 @@ $("close").onclick = () => $("dialog").close();
 $("dialog").onclose = () => {
   snapshot = "";
   $("source").textContent = "";
+  $("preview").focus({ preventScroll: true });
 };
 new ResizeObserver(drawMap).observe($("map"));
 refresh();

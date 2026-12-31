@@ -7,7 +7,11 @@ The easiest way to help is to show where a recommendation went wrong. A three-fi
 3. Run the tests again. To exercise the optional tests use Python 3.10+ and `python -m pip install ".[models,mcp]"`. For dashboard changes run the browser check described in the README.
 4. Open a pull request with the problem, a small example, your test results and any platform limits. Use screenshots of synthetic projects only.
 
+For dashboard changes, rebuild the [interactive demo](https://ontaraai1207.github.io/context-weigh/try.html) with `python -m tools.build_demo`. The generator creates a temporary Git checkout from six fictional files. Test the result by opening `docs/try.html` and trying Fit to budget, Preview and Reset.
+
 ## Small starter contributions
+
+- [Help group Vue and Svelte files by language](https://github.com/ontaraai1207/context-weigh/issues/1). Check the thread before starting.
 
 - Add an unfamiliar file extension to the language mapping and cover it with a test.
 - Document an example where a task name matches multiple unrelated files.
