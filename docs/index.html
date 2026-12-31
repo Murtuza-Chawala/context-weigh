@@ -147,6 +147,15 @@
       code {
         overflow-wrap: anywhere;
       }
+      kbd {
+        padding: 2px 6px;
+        border: 1px solid var(--line);
+        border-bottom-width: 2px;
+        border-radius: 5px;
+        background: var(--card);
+        font: 0.85em ui-monospace, monospace;
+        white-space: nowrap;
+      }
       .cards {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -259,8 +268,50 @@ context-weigh dashboard</code></pre>
           your browser. Keep its URL private and stop the server with Ctrl+C.
         </p>
       </section>
+      <section id="keyboard">
+        <div class="kicker">02 / Keyboard</div>
+        <h2>Walk through the dashboard without a mouse</h2>
+        <p>
+          Start with a small synthetic Git checkout and run
+          <code>context-weigh dashboard</code>. The following sequence uses
+          the default tab order and keeps all paths and file contents synthetic.
+        </p>
+        <ol>
+          <li>
+            Press <kbd>Tab</kbd> until <strong>Search files</strong> is focused.
+            Type part of a path shared by at least two selectable files, such as <code>test</code>.
+          </li>
+          <li>
+            Press <kbd>Tab</kbd> to reach <strong>Filter files</strong>. Use
+            <kbd>ArrowDown</kbd> and <kbd>Enter</kbd> to choose <strong>Selected</strong>.
+            Search and filters change which rows you see. The preview includes
+            every checked file, even hidden rows.
+          </li>
+          <li>
+            Press <kbd>Tab</kbd> past <strong>Select all matching files</strong>
+            and the sort buttons to a file checkbox. Press <kbd>Space</kbd>
+            to remove that file. Its row disappears and focus moves to another
+            checkbox or the filter. Leave at least one file selected.
+          </li>
+          <li>
+            Press <kbd>Shift</kbd>+<kbd>Tab</kbd> repeatedly until
+            <strong>Preview &amp; export</strong> has focus. Press <kbd>Enter</kbd>.
+            The dialog opens with <strong>Close</strong> focused.
+          </li>
+          <li>
+            Press <kbd>Escape</kbd> to close the dialog. Focus returns to the
+            preview control, so press <kbd>Tab</kbd> to continue through the
+            dashboard.
+          </li>
+        </ol>
+        <p>
+          The exact row order depends on the checkout and active filter. If a
+          protected file is shown, its checkbox is disabled and can be skipped
+          with <kbd>Tab</kbd>.
+        </p>
+      </section>
       <section id="commands">
-        <div class="kicker">02 / Commands</div>
+        <div class="kicker">03 / Commands</div>
         <h2>Pick a workflow</h2>
         <div class="cards">
           <article>
@@ -305,7 +356,7 @@ context-weigh dashboard</code></pre>
 <a href="https://github.com/ontaraai1207/context-weigh/tree/v1.0.0/benchmarks">Read the benchmark and reproduce it ↗</a>
 </section>
 <section id="faq">
-        <div class="kicker">03 / Details</div>
+        <div class="kicker">04 / Details</div>
         <h2>Before sharing</h2>
         <details open>
           <summary>How accurate are the counts?</summary>

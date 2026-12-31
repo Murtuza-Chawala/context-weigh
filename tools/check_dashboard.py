@@ -76,6 +76,32 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as p:
     page.click("#theme")
     assert page.evaluate("document.documentElement.classList.contains('dark')")
     assert page.evaluate("document.body.scrollWidth") == 360
+    # Follow the guide from Search using only the keyboard.
+    page.set_viewport_size({"width": 1360, "height": 920})
+    page.reload()
+    page.wait_for_selector("tbody input")
+    page.focus("#search")
+    page.keyboard.type("test")
+    for key in ["Tab", "ArrowDown", "Enter"]:
+        page.keyboard.press(key)
+    assert page.input_value("#filter") == "selected"
+    for _ in range(6):
+        page.keyboard.press("Tab")
+        if page.locator("tbody input:focus").count():
+            break
+    removed = page.locator("tbody input:focus").get_attribute("aria-label")
+    page.keyboard.press("Space")
+    assert page.locator("tbody input:focus").get_attribute("aria-label") != removed
+    for _ in range(100):
+        page.keyboard.press("Shift+Tab")
+        if page.locator("#preview:focus").count():
+            break
+    assert page.locator("#preview:focus").count()
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#close:focus")
+    assert removed not in page.text_content("#source")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#preview:focus")
     assert not errors, errors
     b.close()
     server.shutdown()
