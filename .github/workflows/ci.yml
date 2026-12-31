@@ -14,7 +14,6 @@ jobs:
           - { os: ubuntu-24.04, python: '3.9' }
           - { os: ubuntu-latest, python: '3.12' }
           - { os: windows-latest, python: '3.12' }
-          - { os: macos-15-intel, python: '3.12' }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -52,3 +51,67 @@ jobs:
           name: context-weigh-distributions
           path: dist/
           if-no-files-found: error
+  macos:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+      - run: python -m pip install .
+      - run: context-weigh dashboard --help
+  github-release:
+    if: >-
+      github.event_name == 'push' &&
+      github.repository == 'ontaraai1207/context-weigh' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.head_commit.message == 'Launch Context Weigh v1.0.0'
+    needs: [test, distribution]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: context-weigh-distributions
+          path: packages
+      - name: Publish verified v1.0.0 assets on GitHub
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha256sum --check SHA256SUMS
+          test -s context_weigh-1.0.0-py3-none-any.whl
+          test -s context_weigh-1.0.0.tar.gz
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            echo "v1.0.0 already exists. No changes made."
+            exit 0
+          fi
+          cat > ../notes.md <<'NOTES'
+          Context Weigh helps you select tracked files for a coding task and preview the Markdown within a token budget.
+
+          Download the wheel below, then run these commands from your Git checkout using the downloaded file's path.
+
+          ```sh
+          python -m pip install context_weigh-1.0.0-py3-none-any.whl
+          context-weigh dashboard
+          context-weigh select "fix login" --budget 4000
+          ```
+
+          The core requires Python 3.9+ and Git. It runs locally without an API key. The default token count is an estimate. Use a local tokenizer for strict counts and review the output for sensitive content before sharing.
+
+          Linux and Windows checks passed before publication. macOS is tracked separately in Actions. No macOS compatibility claim is made here.
+
+          [Guide](https://ontaraai1207.github.io/context-weigh/) · [Ten-repository evaluation](https://github.com/ontaraai1207/context-weigh/tree/v1.0.0/benchmarks)
+          NOTES
+          gh release create v1.0.0 --target "$GITHUB_SHA" --title "Context Weigh v1.0.0" --notes-file ../notes.md context_weigh-1.0.0-py3-none-any.whl context_weigh-1.0.0.tar.gz SHA256SUMS
+          gh release view v1.0.0 --json url,isDraft,assets --jq '{url,isDraft,files:[.assets[].name]}'

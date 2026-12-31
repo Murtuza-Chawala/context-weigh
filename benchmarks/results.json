@@ -1,0 +1,352 @@
+[
+  {
+    "exact": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 7972,
+      "actual": 7972,
+      "files": 5,
+      "median_ms": 856.4
+    },
+    "repo": "pallets/flask",
+    "tag": "3.1.2",
+    "task": "session cookie signing",
+    "target": "src/flask/sessions.py",
+    "sha256": "ccd76c6c3a3bb5186393fbf4e2e31b2fcace53cb0c2cfed7015e13f23cf09359",
+    "files": 229,
+    "skipped": 5,
+    "raw": 390172,
+    "repomix": 281865,
+    "before": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 7978,
+      "actual": 7105,
+      "files": 5,
+      "median_ms": 634.7
+    },
+    "after": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 7958,
+      "actual": 7242,
+      "files": 10,
+      "median_ms": 498.8
+    }
+  },
+  {
+    "exact": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 7993,
+      "actual": 7993,
+      "files": 6,
+      "median_ms": 560.7
+    },
+    "repo": "psf/requests",
+    "tag": "v2.32.5",
+    "task": "redirect handling in Session",
+    "target": "src/requests/sessions.py",
+    "sha256": "f22e7e83030dbd2685fa0a9bdf0e4efd30b1424b92ff19eb66599decce510a66",
+    "files": 119,
+    "skipped": 11,
+    "raw": 718230,
+    "repomix": 676739,
+    "before": {
+      "rank": null,
+      "mode": "absent",
+      "estimated": 8000,
+      "actual": 7702,
+      "files": 8,
+      "median_ms": 513.9
+    },
+    "after": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 7992,
+      "actual": 6733,
+      "files": 8,
+      "median_ms": 525.3
+    }
+  },
+  {
+    "exact": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 7997,
+      "actual": 7997,
+      "files": 6,
+      "median_ms": 620.5
+    },
+    "repo": "pallets/click",
+    "tag": "8.2.1",
+    "task": "shell completion suggestions",
+    "target": "src/click/shell_completion.py",
+    "sha256": "6291b189a045bc4c7c989b6752fcc60cd10a9a0a29e20ca195578d9267b99cfd",
+    "files": 138,
+    "skipped": 5,
+    "raw": 280325,
+    "repomix": 212675,
+    "before": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 7970,
+      "actual": 7180,
+      "files": 5,
+      "median_ms": 501.3
+    },
+    "after": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 7970,
+      "actual": 7180,
+      "files": 5,
+      "median_ms": 382.6
+    }
+  },
+  {
+    "exact": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 7967,
+      "actual": 7967,
+      "files": 9,
+      "median_ms": 822.5
+    },
+    "repo": "encode/httpx",
+    "tag": "0.28.1",
+    "task": "multipart file upload encoding",
+    "target": "httpx/_multipart.py",
+    "sha256": "61fe412dd34b6d95197feb9dbfb6a6e2c749197b67287b2f75925ec257bb41ae",
+    "files": 115,
+    "skipped": 10,
+    "raw": 253106,
+    "repomix": 188662,
+    "before": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 7976,
+      "actual": 7664,
+      "files": 7,
+      "median_ms": 505.6
+    },
+    "after": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 7992,
+      "actual": 7455,
+      "files": 7,
+      "median_ms": 523.2
+    }
+  },
+  {
+    "exact": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 8000,
+      "actual": 8000,
+      "files": 6,
+      "median_ms": 1357.3
+    },
+    "repo": "pallets/jinja",
+    "tag": "3.1.6",
+    "task": "template filesystem loader",
+    "target": "src/jinja2/loaders.py",
+    "sha256": "2074b22a72caa65474902234b320d73463d6d4c223ee49f4b433495758356337",
+    "files": 114,
+    "skipped": 3,
+    "raw": 240571,
+    "repomix": 243348,
+    "before": {
+      "rank": 2,
+      "mode": "outline",
+      "estimated": 7984,
+      "actual": 7534,
+      "files": 6,
+      "median_ms": 675.1
+    },
+    "after": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 7986,
+      "actual": 6841,
+      "files": 4,
+      "median_ms": 695.6
+    }
+  },
+  {
+    "exact": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 7981,
+      "actual": 7981,
+      "files": 13,
+      "median_ms": 3974.1
+    },
+    "repo": "Textualize/rich",
+    "tag": "v13.9.4",
+    "task": "render Markdown headings",
+    "target": "rich/markdown.py",
+    "sha256": "22bfd7f24f6107ed222f6ab0cee6f0016e22cb6f91144b90c65b112663c7477c",
+    "files": 504,
+    "skipped": 22,
+    "raw": 2131219,
+    "repomix": 2124728,
+    "before": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 8000,
+      "actual": 6859,
+      "files": 11,
+      "median_ms": 1321.7
+    },
+    "after": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 7996,
+      "actual": 6833,
+      "files": 10,
+      "median_ms": 1669.5
+    }
+  },
+  {
+    "exact": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 7998,
+      "actual": 7998,
+      "files": 15,
+      "median_ms": 755.6
+    },
+    "repo": "expressjs/express",
+    "tag": "v5.1.0",
+    "task": "response sendFile headers",
+    "target": "lib/response.js",
+    "sha256": "196543c68f57e8a3fd2992db6dc18bebe70e492a2a883f6bbccf8df72417ef77",
+    "files": 225,
+    "skipped": 0,
+    "raw": 196032,
+    "repomix": 201331,
+    "before": {
+      "rank": null,
+      "mode": "absent",
+      "estimated": 7996,
+      "actual": 7534,
+      "files": 11,
+      "median_ms": 274.7
+    },
+    "after": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 7995,
+      "actual": 8276,
+      "files": 13,
+      "median_ms": 279.8
+    }
+  },
+  {
+    "exact": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 7987,
+      "actual": 7987,
+      "files": 11,
+      "median_ms": 2062.3
+    },
+    "repo": "axios/axios",
+    "tag": "v1.11.0",
+    "task": "cancel request with CancelToken",
+    "target": "lib/cancel/CancelToken.js",
+    "sha256": "cb9e786db8870dff3305cc24ec0289f02589611bcf9a3a0f0a4782262fc28cf2",
+    "files": 250,
+    "skipped": 1,
+    "raw": 1550021,
+    "repomix": 202048,
+    "before": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 8000,
+      "actual": 7576,
+      "files": 14,
+      "median_ms": 656.1
+    },
+    "after": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 7998,
+      "actual": 7541,
+      "files": 12,
+      "median_ms": 725.7
+    }
+  },
+  {
+    "exact": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 7995,
+      "actual": 7995,
+      "files": 10,
+      "median_ms": 656.0
+    },
+    "repo": "go-chi/chi",
+    "tag": "v5.2.1",
+    "task": "middleware request ID",
+    "target": "middleware/request_id.go",
+    "sha256": "c66789b45e00def4339a65bfe0f7d8ac6895bfa0bdc5f15e4f9d901ec64ac880",
+    "files": 94,
+    "skipped": 0,
+    "raw": 96843,
+    "repomix": 97186,
+    "before": {
+      "rank": 2,
+      "mode": "full",
+      "estimated": 7997,
+      "actual": 8673,
+      "files": 17,
+      "median_ms": 121.7
+    },
+    "after": {
+      "rank": 1,
+      "mode": "full",
+      "estimated": 7994,
+      "actual": 7765,
+      "files": 15,
+      "median_ms": 123.2
+    }
+  },
+  {
+    "exact": {
+      "rank": 2,
+      "mode": "full",
+      "estimated": 7994,
+      "actual": 7994,
+      "files": 12,
+      "median_ms": 3114.8
+    },
+    "repo": "BurntSushi/toml",
+    "tag": "v1.4.0",
+    "task": "decode TOML into struct",
+    "target": "decode.go",
+    "sha256": "cdd8db31810121897420a0875f3826a2ac986544b9db4918c4a21921bab047dc",
+    "files": 784,
+    "skipped": 9,
+    "raw": 118358,
+    "repomix": 144890,
+    "before": {
+      "rank": 3,
+      "mode": "outline",
+      "estimated": 7991,
+      "actual": 11360,
+      "files": 10,
+      "median_ms": 360.3
+    },
+    "after": {
+      "rank": 2,
+      "mode": "full",
+      "estimated": 7999,
+      "actual": 9121,
+      "files": 16,
+      "median_ms": 326.2
+    }
+  }
+]

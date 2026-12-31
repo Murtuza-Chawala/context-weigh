@@ -2,7 +2,7 @@
 
 # Context Weigh
 
-[Quickstart](https://github.com/ontaraai1207/context-weigh#try-it) · [Watch the demo](https://github.com/ontaraai1207/context-weigh/blob/main/docs/demo.gif) · [Integrations](https://github.com/ontaraai1207/context-weigh/blob/main/INTEGRATIONS.md) · [Contribute](https://github.com/ontaraai1207/context-weigh/blob/main/CONTRIBUTING.md) · [Changes](https://github.com/ontaraai1207/context-weigh/blob/main/CHANGELOG.md)
+[Documentation](https://ontaraai1207.github.io/context-weigh/) · [Benchmarks](https://github.com/ontaraai1207/context-weigh/tree/main/benchmarks) · [Quickstart](https://github.com/ontaraai1207/context-weigh#try-it) · [Watch the demo](https://github.com/ontaraai1207/context-weigh/blob/main/docs/demo.gif) · [Integrations](https://github.com/ontaraai1207/context-weigh/blob/main/INTEGRATIONS.md) · [Contribute](https://github.com/ontaraai1207/context-weigh/blob/main/CONTRIBUTING.md) · [Changes](https://github.com/ontaraai1207/context-weigh/blob/main/CHANGELOG.md)
 
 Give Context Weigh a coding task and a token budget. It suggests which files to share with your coding assistant, explains each choice and shows you what didn't fit.
 
@@ -18,10 +18,10 @@ That's why I added `select`. Now I can search for a specific function like `crea
 
 ## Try it
 
-For the complete tool, install from the repository in a virtual environment. This works before the first PyPI release.
+Install the [v1.0.0 release](https://github.com/ontaraai1207/context-weigh/releases/tag/v1.0.0) in a virtual environment directly from GitHub.
 
 ```sh
-git clone https://github.com/ontaraai1207/context-weigh.git
+git clone --branch v1.0.0 --depth 1 https://github.com/ontaraai1207/context-weigh.git
 cd context-weigh
 python -m pip install .
 context-weigh --version
@@ -122,6 +122,16 @@ context-weigh select "session expiry" --tokenizer /path/to/tokenizer.json --budg
 
 This counts UTF-8 files individually with padding, truncation and added special tokens disabled. The largest file must fit in memory. Leave room for instructions, file separators, chat formatting and output. Context Weigh cannot see what an assistant reads or bills.
 
+### Enforce a cl100k_base budget
+
+The byte estimate sometimes runs over the intended limit. For cl100k_base, install the optional dependency and download the official vocabulary once. The CLI verifies its digest, uses it offline and counts the rendered Markdown. Other encodings can give different results.
+
+```sh
+python -m pip install ".[cl100k]"
+curl -fsSL https://openaipublic.blob.core.windows.net/encodings/cl100k_base.tiktoken -o cl100k_base.tiktoken
+context-weigh bundle "fix login" --budget 8000 --tokenizer cl100k_base.tiktoken
+```
+
 ## Exclude files
 
 Create `.contextweighignore` at the Git root. Git applies its exclude pattern syntax, including comments and negation. The rules file itself is excluded.
@@ -144,7 +154,7 @@ I still use the size report when I want a quick overview. Two updates changed ho
 - In [0.5.0](https://github.com/ontaraai1207/context-weigh/commit/415051e3f4b3354b5e103b081df9ef5770894f34), I added Markdown bundles. Now I can pin a file I know matters, give recent edits priority and preview the result before saving it. When a file is too large, even a short outline of its functions can help me decide what to look at next.
 - In 0.7.0, I added a local dashboard so I can see which files take up the most space, change my selection and check the finished Markdown before downloading it.
 
-The test suite has grown from 5 to 109 cases. One detail I care about is counting the Markdown headings and code fences too. It's frustrating to choose files that just fit and then go over budget as soon as you put the prompt together.
+The test suite has grown from 5 to 120 cases. One detail I care about is counting the Markdown headings and code fences too. It's frustrating to choose files that just fit and then go over budget as soon as you put the prompt together.
 
 ## Contributing
 
@@ -152,6 +162,6 @@ Read [the contribution guide](https://github.com/ontaraai1207/context-weigh/blob
 
 I'm especially interested in cases where the shortlist misses a file you knew was relevant. [Open an issue](https://github.com/ontaraai1207/context-weigh/issues) with a small example of the task, the budget and the file you expected to see.
 
-Run `python -m unittest -v`. Install both extras with `python -m pip install ".[models,mcp]"` on Python 3.10+ for tokenizer and MCP tests. For a bug report include your OS, Git version, command and a minimal synthetic example. Please omit private file names and source code. Pull requests with regression tests are welcome.
+Run `python -m unittest -v`. Install extras with `python -m pip install ".[models,mcp,cl100k]"` on Python 3.10+ for tokenizer and MCP tests. Set `CW_CL100K` to the vocabulary path for the optional cl100k test. For a bug report include your OS, Git version, command and a minimal synthetic example. Please omit private file names and source code. Pull requests with regression tests are welcome.
 
 MIT licensed.

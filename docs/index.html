@@ -248,7 +248,7 @@
           Use a virtual environment. Run the following from the folder where you
           keep projects.
         </p>
-        <pre><code>git clone https://github.com/ontaraai1207/context-weigh.git
+        <pre><code>git clone --branch v1.0.0 --depth 1 https://github.com/ontaraai1207/context-weigh.git
 cd context-weigh
 python -m pip install .
 context-weigh --version
@@ -297,7 +297,13 @@ context-weigh dashboard</code></pre>
           </article>
         </div>
       </section>
-      <section id="faq">
+      <section id="benchmarks">
+<div class="kicker">Ten open-source projects</div>
+<h2>What fit in 8,000 tokens?</h2>
+<p>With local cl100k_base counting, all ten bundles included the target file in full and stayed within budget. The default estimate went over on two projects. These tasks helped tune the selector.</p>
+<a href="https://github.com/ontaraai1207/context-weigh/tree/v1.0.0/benchmarks">Read the benchmark and reproduce it ↗</a>
+</section>
+<section id="faq">
         <div class="kicker">03 / Details</div>
         <h2>Before sharing</h2>
         <details open>

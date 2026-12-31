@@ -1,0 +1,12 @@
+[
+ ["pallets/flask","3.1.2","session cookie signing","src/flask/sessions.py"],
+ ["psf/requests","v2.32.5","redirect handling in Session","src/requests/sessions.py"],
+ ["pallets/click","8.2.1","shell completion suggestions","src/click/shell_completion.py"],
+ ["encode/httpx","0.28.1","multipart file upload encoding","httpx/_multipart.py"],
+ ["pallets/jinja","3.1.6","template filesystem loader","src/jinja2/loaders.py"],
+ ["Textualize/rich","v13.9.4","render Markdown headings","rich/markdown.py"],
+ ["expressjs/express","v5.1.0","response sendFile headers","lib/response.js"],
+ ["axios/axios","v1.11.0","cancel request with CancelToken","lib/cancel/CancelToken.js"],
+ ["go-chi/chi","v5.2.1","middleware request ID","middleware/request_id.go"],
+ ["BurntSushi/toml","v1.4.0","decode TOML into struct","decode.go"]
+]

@@ -2,6 +2,7 @@
 
 import argparse
 import ast
+import base64
 import codecs
 import hashlib
 import json
@@ -123,9 +124,44 @@ def flags(path, head):
     return reasons
 
 
+def local_cl100k(filename):
+    """Load the official vocabulary locally, without invoking a downloader."""
+    raw = Path(filename).read_bytes()
+    if (
+        hashlib.sha256(raw).hexdigest()
+        != "223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+    ):
+        raise ValueError("Expected the original cl100k_base.tiktoken vocabulary")
+    try:
+        from tiktoken import Encoding
+    except ImportError as exc:
+        raise ValueError(
+            "Install the optional tiktoken package for cl100k_base"
+        ) from exc
+    ranks = {
+        base64.b64decode(key): int(index)
+        for key, index in (line.split() for line in raw.splitlines())
+    }
+    # cl100k_base segmentation from OpenAI tiktoken (MIT, see THIRD_PARTY.md).
+    return Encoding(
+        "cl100k_base",
+        pat_str=r"""'(?i:[sdmt]|ll|ve|re)|[^\r\n\p{L}\p{N}]?+\p{L}++|\p{N}{1,3}+| ?[^\s\p{L}\p{N}]++[\r\n]*+|\s++$|\s*[\r\n]|\s+(?!\S)|\s""",
+        mergeable_ranks=ranks,
+        special_tokens={},
+    )
+
+
+def token_count(model, text):
+    if hasattr(model, "encode_ordinary"):
+        return len(model.encode_ordinary(text))
+    return len(model.encode(text, add_special_tokens=False).ids)
+
+
 def tokenizer(filename):
     if not filename:
         return None
+    if str(filename).endswith(".tiktoken"):
+        return local_cl100k(filename)
     try:
         from tokenizers import Tokenizer
     except ImportError as exc:
@@ -185,9 +221,7 @@ def measure(path, model, dashboard=False):
     count = (size + 3) // 4
     if model:
         try:
-            count = len(
-                model.encode(sample.decode("utf8"), add_special_tokens=False).ids
-            )
+            count = token_count(model, sample.decode("utf8"))
         except Exception as exc:
             raise ValueError(
                 f"Cannot tokenize {str(path)!a}. Check UTF-8 and tokenizer"
@@ -343,8 +377,16 @@ def imports(path, sample):
 
 def rank(row, sample, query):
     path = PurePosixPath(row["path"])
+    stem = words(path.stem)
+    stem.update(
+        {
+            w[:-1]
+            for w in stem
+            if len(w) > 4 and w.endswith("s") and not w.endswith("ss")
+        }
+    )
     hits = {
-        "filename": words(path.stem) & query,
+        "filename": stem & query,
         "directory": words(str(path.parent)) & query,
         "content": words(sample) & query,
     }
@@ -360,6 +402,15 @@ def rank(row, sample, query):
     if defined:
         row["_score"] += 5 * len(defined)
         row["_why"].append("defines: " + ", ".join(sorted(defined)))
+    if row["_score"] and not query.intersection(
+        {"test", "tests", "testing", "spec", "specs"}
+    ):
+        test_file = bool(words(path.stem) & {"test", "tests", "spec", "specs"}) or bool(
+            set(path.parts[:-1]) & {"test", "tests", "spec", "specs"}
+        )
+        if test_file:
+            row["_score"] = max(1, row["_score"] // 2)
+            row["_why"].append("supporting test")
     row["_imports"] = set(imports(str(path), sample)) if row["_score"] else set()
 
 
@@ -592,12 +643,35 @@ def sensitive(name, data):
         }
     ):
         return True
-    return bool(
-        re.search(
-            rb"""(?im)-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:gh[pousr]_|sk-|AKIA)[A-Za-z0-9_-]{16,}|\b(?:password|api[_-]?key|secret|access[_-]?token)["']?\s*[:=]\s*["']?[^\s"']{8,}""",
-            data,
-        )
-    )
+    if re.search(
+        rb"(?i)-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:gh[pousr]_|sk-|AKIA)[A-Za-z0-9_-]{16,}",
+        data,
+    ):
+        return True
+    # An unquoted source expression is different from a literal in a config file.
+    source = leaf.endswith((".py", ".js", ".jsx", ".ts", ".tsx", ".mjs"))
+    for match in re.finditer(
+        rb"""(?i)\b(?:password|api[_-]?key|secret|access[_-]?token)["']?[ \t]*([:=])[ \t]*""",
+        data,
+    ):
+        value = data[match.end() : match.end() + 512]
+        if source:
+            if match[1] == b":" and value.startswith((b"\r", b"\n")):
+                # A Python conditional ending in "password:" is not an assignment.
+                line = data[
+                    data.rfind(b"\n", 0, match.start()) + 1 : match.start()
+                ].strip()
+                if leaf.endswith(".py") and re.match(rb"(?:if|elif|while)\b", line):
+                    continue
+            if match[1] == b"=" and re.match(
+                rb"(?:[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)*\(\s*(?:[a-zA-Z_)]|$)|"
+                rb"(?:this|self|process|os|req|request)\.[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)*[ \t]*;?[ \t]*(?:\r?\n|$))",
+                value,
+            ):
+                continue
+        if re.match(rb"""\s*["']?[^\s"']{8,}""", value):
+            return True
+    return False
 
 
 def render(name, mode, source):
@@ -625,7 +699,9 @@ def bundle(
     if not terms or budget < 0:
         raise ValueError("Supply task keywords and a nonnegative budget")
     base = git_root(root)
-    rows, skipped, ignored = inventory(root, patterns, model, terms - STOP or terms)
+    # Rank independently of the tokenizer. Only count rendered UTF-8 candidates,
+    # so an unrelated legacy-encoded file cannot break a task bundle.
+    rows, skipped, ignored = inventory(root, patterns, None, terms - STOP or terms)
     priority = {name: i for i, name in enumerate(dict.fromkeys(pins))}
     if priority.keys() - {r["path"] for r in rows}:
         raise ValueError(
@@ -692,11 +768,7 @@ def bundle(
             part = render(name, mode, source)
             candidate = markdown + part if model else ""
             new_size = total_bytes + len(part.encode())
-            count = (
-                len(model.encode(candidate, add_special_tokens=False).ids)
-                if model
-                else (new_size + 3) // 4
-            )
+            count = token_count(model, candidate) if model else (new_size + 3) // 4
             if count <= budget:
                 markdown, used = candidate, count
                 total_bytes = new_size
@@ -735,7 +807,9 @@ def bundle_cli(argv):
     parser.add_argument("--budget", type=int, default=8000)
     parser.add_argument("--pin", action="append", default=[])
     parser.add_argument("--match", action="append", default=[])
-    parser.add_argument("--tokenizer")
+    parser.add_argument(
+        "--tokenizer", help="Local tokenizer.json or cl100k_base.tiktoken"
+    )
     parser.add_argument("--no-prefer-changes", action="store_true")
     parser.add_argument("--output", type=Path)
     parser.add_argument(
@@ -870,7 +944,9 @@ def main(argv=None):
         help="Token limit (select defaults to 8000)",
     )
     parser.add_argument(
-        "--tokenizer", metavar="FILE", help="Local tokenizer.json (requires tokenizers)"
+        "--tokenizer",
+        metavar="FILE",
+        help="Local tokenizer.json or cl100k_base.tiktoken",
     )
     parser.add_argument("--window", type=int, help="Context window in tokens")
     parser.add_argument("--price", type=float, help="USD per million input tokens")

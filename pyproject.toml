@@ -9,7 +9,7 @@ description = "Measure tracked files and plan task-specific AI context offline"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "THIRD_PARTY.md"]
 authors = [{name = "Monika"}]
 keywords = ["git", "context", "tokens", "markdown", "developer-tools"]
 classifiers = [
@@ -21,7 +21,7 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://github.com/ontaraai1207/context-weigh"
-Documentation = "https://github.com/ontaraai1207/context-weigh/blob/main/README.md"
+Documentation = "https://ontaraai1207.github.io/context-weigh/"
 Repository = "https://github.com/ontaraai1207/context-weigh"
 Issues = "https://github.com/ontaraai1207/context-weigh/issues"
 Changelog = "https://github.com/ontaraai1207/context-weigh/blob/main/CHANGELOG.md"
@@ -29,6 +29,7 @@ Changelog = "https://github.com/ontaraai1207/context-weigh/blob/main/CHANGELOG.m
 [project.optional-dependencies]
 mcp = ["mcp>=1.12,<2"]
 models = ["tokenizers>=0.15"]
+cl100k = ["tiktoken>=0.8,<1"]
 
 [project.scripts]
 context-weigh-mcp = "context_weigh_mcp:main"
