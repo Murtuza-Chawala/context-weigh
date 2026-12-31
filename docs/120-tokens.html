@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Which two files would you send? · Context Weigh 1.1</title>
+  <meta name="description" content="A 120-token experiment in choosing context for a coding assistant. Compare size and task relevance in six fictional files.">
+  <meta property="og:title" content="A 120-token bug fix · Context Weigh v1.1.0">
+  <meta property="og:description" content="The smaller prompt missed both files. Try the same six-file checkout in your browser.">
+  <meta property="og:image" content="https://ontaraai1207.github.io/context-weigh/dashboard.png">
+  <link rel="icon" href="logo.svg">
+  <link rel="canonical" href="https://ontaraai1207.github.io/context-weigh/120-tokens.html">
+  <style>
+    * {box-sizing:border-box}
+    body {background:#fafaff;color:#24223e;max-width:800px;margin:auto;padding:26px 5% 60px;font:17px/1.6 system-ui;overflow-wrap:anywhere}
+    header,footer {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:15px}
+    header a:first-child {display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font-size:19px}
+    a {color:#513ac9;text-underline-offset:4px;font-weight:600}
+    h1,h2 {line-height:1.08;letter-spacing:-.045em}
+    h1 {font-size:clamp(40px,6vw,68px);margin:10px 0 24px}
+    h2 {margin-top:42px}
+    .by {margin:52px 0 0;color:#595478;font-size:14px}
+    .task {padding:14px 20px;border-left:4px solid #634dd8;background:#eeebff}
+    .pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px;margin-top:28px}
+    .pair div {background:white;border:1px solid #dddcf1;border-radius:18px;padding:20px;font-size:15px}
+    strong {display:block;font-size:36px;line-height:1.4;letter-spacing:-.04em}
+    small {font-size:14px;font-weight:500;letter-spacing:0}
+    .track {display:block;background:#eeeef7;height:9px;border-radius:10px;margin:12px 0 20px}
+    .track::before {content:"";display:block;height:100%;border-radius:10px;background:#6250d8;width:58.333%}
+    .pair div+div .track::before {width:98.333%;background:#087861}
+    .cta {display:inline-block;background:#533cc9;color:white;padding:12px 20px;border-radius:10px;text-decoration:none}
+    footer {margin-top:44px;border-top:1px solid #cfcee5;padding-top:24px}
+    @media(min-width:900px){body{padding-inline:24px}}
+  </style>
+</head>
+<body>
+<header><a href="./"><img src="logo.svg" width="32" alt="">Context Weigh</a><a href="https://github.com/ontaraai1207/context-weigh/releases/tag/v1.1.0">v1.1.0 on GitHub ↗</a></header>
+<main>
+  <p class="by">Monika · 31 December 2026 · A two-minute experiment</p>
+  <h1>Which two files would you send?</h1>
+  <p>I built Context Weigh after hitting usage limits while coding with Codex. My first script listed the biggest files. It helped me see what took up space, but I still had to figure out what a coding assistant needed for a particular change.</p>
+  <p>Here’s a tiny example you can run yourself. You have six files from a fictional book club and room for 120 estimated tokens of Markdown.</p>
+  <p class="task">Change the default loan period from 14 days to 21 and update the test that checks it.</p>
+  <a class="cta" href="try.html#challenge">Try the challenge first →</a>
+  <h2>Two ways to spend the same budget</h2>
+  <div class="pair">
+    <div>Fit to budget<strong>70 <small>/ 120 estimated tokens</small></strong><span class="track"></span><code>README.md<br>library/catalog.py</code></div>
+    <div>Match files<strong>118 <small>/ 120 estimated tokens</small></strong><span class="track"></span><code>library/loans.py<br>tests/test_loans.py</code></div>
+  </div>
+  <p>Fit to budget kept the smallest unflagged files first. That left 50 tokens, one short of the 51 needed for the function. The catalog searches book titles. It can’t tell you when a loan is due.</p>
+  <p>In v1.1.0, Match files found the test by name and followed its import to the function. Open the preview. A book borrowed on January 28 was due on February 11. With a 21-day loan, the test should expect February 18.</p>
+  <p>The counts include headings and code fences at four bytes per token, rounded up for the bundle. This is one worked example. The best way to test the ranking is to try a task where you already know the right files.</p>
+  <h2>Where would you disagree?</h2>
+  <p>The demo uses preset tasks. The <a href="./#install">local dashboard</a> accepts your own words. Try a recent fix, then tell me which file you would swap in and why. Use fictional paths. GitHub replies are public.</p>
+  <a href="https://github.com/ontaraai1207/context-weigh/issues/8">Compare your choices on GitHub ↗</a>
+  <h2>Where contributors helped</h2>
+  <p><a href="https://github.com/ontaraai1207/context-weigh/pull/3">JuanWithJunJie</a> wrote the keyboard walkthrough. <a href="https://github.com/ontaraai1207/context-weigh/pull/5">Saksham576</a> improved TypeScript and JavaScript reporting. After <a href="https://github.com/ontaraai1207/context-weigh/pull/6">wakashegepromax reported an older Git failure</a>, <a href="https://github.com/ontaraai1207/context-weigh/pull/10">Murtuza-Chawala</a> fixed it and added a regression test.</p>
+  <p>New here? <a href="https://github.com/ontaraai1207/context-weigh/issues/7">Help explain why a file can disappear from a scan</a> with a three-file example. Check the issue for current progress before starting.</p>
+</main>
+<footer><a href="try.html" download="Context-Weigh-Demo.html">Download the offline demo</a><a href="packages/">Get the Python wheel</a></footer>
+</body>
+</html>

@@ -18,6 +18,11 @@ body:
         - Installation
         - Something else
   - type: textarea
+    id: example
+    attributes:
+      label: Demo selection (optional)
+      description: If you came from the sample preview, check the fictional task and filenames below. Edit or remove them before submitting.
+  - type: textarea
     id: experience
     attributes:
       label: What helped or got in the way?

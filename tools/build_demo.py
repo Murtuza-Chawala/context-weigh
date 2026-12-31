@@ -141,8 +141,8 @@ async function request(path, body) {
       <nav class="sample" aria-label="Demo links">
         <strong>Try the dashboard · No uploads</strong>
         <a id="start" href="#challenge">Try the 120-token challenge</a>
-        <a href="./#install">Use your own repo locally ↗</a>
-        <a href="https://github.com/ontaraai1207/context-weigh/issues/new/choose">Give feedback ↗</a>
+        <a href="https://ontaraai1207.github.io/context-weigh/#install">Install v1.1.0 ↗</a>
+        <a href="https://github.com/ontaraai1207/context-weigh/issues/new?template=feedback.yml">Give feedback ↗</a>
       </nav>
       <section id="mission" aria-labelledby="goal" hidden>
         <h2 id="goal">Can you fix a loan period in 120 tokens?</h2>
@@ -158,8 +158,20 @@ async function request(path, body) {
         <a href="https://github.com/ontaraai1207/context-weigh/issues/8">What surprised you? Reply on GitHub ↗</a>
         <p>Only fictional files are used. Nothing is submitted automatically.
         GitHub comments are public.</p>
-        <a href="try.html">Exit challenge</a>
+        <a href="https://ontaraai1207.github.io/context-weigh/120-tokens.html">See the comparison</a> · <a href="#">Exit challenge</a>
       </section>""")
+    html = html.replace('<pre id="source"></pre>', """<pre id="source"></pre>
+      <p class="sample"><a id="reply" target="_blank" rel="noopener noreferrer"
+        href="https://github.com/ontaraai1207/context-weigh/issues/8">Review sample filenames and give feedback on GitHub ↗</a></p>""")
+    script += """
+$("reply").addEventListener("click", () => {
+  const note = "Demo task — " + $("task").value + "\\nFiles I kept — " +
+    sample.files.filter(f => picked.has(f.path)).map(f => f.path).join(", ") +
+    "\\nBudget — " + limit() + " estimated tokens";
+  $("reply").href = "https://github.com/ontaraai1207/context-weigh/issues/new?template=feedback.yml&example=" +
+    encodeURIComponent(note);
+});
+"""
     assert "fetch(" not in script and "</script" not in script.lower()
     return html.replace("</body>", f"<script>{script}</script></body>")
 

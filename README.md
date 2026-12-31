@@ -8,20 +8,25 @@ Give Context Weigh a coding task and a token budget. It suggests which files to 
 
 It runs locally with Python 3.9+ and modern Git. The core tool needs no third-party packages, network connection or API key.
 
-Did the shortlist miss a file? [Share a small fictional example](https://github.com/ontaraai1207/context-weigh/issues/new?template=selection.yml) with the task, token limit and file you expected.
+**[Try the 120-token challenge](https://ontaraai1207.github.io/context-weigh/try.html#challenge)** · [See how 70 and 118 tokens led to different choices](https://ontaraai1207.github.io/context-weigh/120-tokens.html) · [Share your result](https://github.com/ontaraai1207/context-weigh/issues/8)
 
-**[Share a first impression](https://github.com/ontaraai1207/context-weigh/issues/new?template=feedback.yml)** · [First contribution](https://github.com/ontaraai1207/context-weigh/issues/7)
+## Install v1.1.0
 
-[Try the 120-token challenge](https://ontaraai1207.github.io/context-weigh/try.html#challenge). Change a loan period from 14 to 21 days and keep the test that checks it. Compare your choices with **Fit to budget**. [What did you expect it to keep?](https://github.com/ontaraai1207/context-weigh/issues/8)
+Use Python 3.9+ and Git in an activated virtual environment. Run these commands from a Git checkout.
 
-## Install the released wheel
-
-In a Python 3.9+ virtual environment with Git installed, run these commands.
-
-~~~sh
-python -m pip install https://github.com/ontaraai1207/context-weigh/releases/download/v1.1.0/context_weigh-1.1.0-py3-none-any.whl
+```sh
+python -m pip install --no-index --find-links https://ontaraai1207.github.io/context-weigh/packages/ context-weigh==1.1.0
 context-weigh --version
-~~~
+context-weigh dashboard
+```
+
+Already using uv? Run the dashboard in an isolated tool environment.
+
+```sh
+uvx --no-index --find-links https://ontaraai1207.github.io/context-weigh/packages/ --from context-weigh==1.1.0 context-weigh dashboard
+```
+
+Both commands use the [GitHub release wheel](https://github.com/ontaraai1207/context-weigh/releases/download/v1.1.0/context_weigh-1.1.0-py3-none-any.whl). The [download page](https://ontaraai1207.github.io/context-weigh/packages/) includes a SHA-256 link and offline instructions. The first download needs a connection. Scanning and matching run locally.
 
 ## Why I built it
 
@@ -33,7 +38,7 @@ That's why I added `select`. Now I can search for a specific function like `crea
 
 ## Try it
 
-Install the [v1.1.0 release](https://github.com/ontaraai1207/context-weigh/releases/tag/v1.1.0) in a virtual environment directly from GitHub.
+Prefer installing from source? Install the [v1.1.0 release](https://github.com/ontaraai1207/context-weigh/releases/tag/v1.1.0) in a virtual environment directly from GitHub.
 
 ```sh
 git clone --branch v1.1.0 --depth 1 https://github.com/ontaraai1207/context-weigh.git
@@ -62,7 +67,7 @@ context-weigh select "Fix createSession" --root . --budget 4000 --window 16000 -
 
 ## Explore your repository visually
 
-Install the full checkout with `python -m pip install .` and run this from the Git project you want to inspect.
+After installation, run this from the Git checkout you want to inspect.
 
 ```sh
 context-weigh dashboard --budget 8000
@@ -174,6 +179,8 @@ I still use the size report when I want a quick overview. Two updates changed ho
 The test suite has grown from 5 to more than 120 cases. One detail I care about is counting the Markdown headings and code fences too. It's frustrating to choose files that just fit and then go over budget as soon as you put the prompt together.
 
 ## Contributing
+
+[Share a first impression](https://github.com/ontaraai1207/context-weigh/issues/new?template=feedback.yml) · [Report a missing match with a fictional file tree](https://github.com/ontaraai1207/context-weigh/issues/new?template=selection.yml) · [Browse open starter issues](https://github.com/ontaraai1207/context-weigh/issues?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22)
 
 Read [the contribution guide](https://github.com/ontaraai1207/context-weigh/blob/main/CONTRIBUTING.md) for starter tasks and [the security policy](https://github.com/ontaraai1207/context-weigh/blob/main/SECURITY.md) for private reports.
 
