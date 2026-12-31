@@ -254,7 +254,7 @@ def inventory(root, patterns=(), model=None, query=None, *, cache=None):
         return subprocess.check_output(["git", "-C", root, *args])
 
     base = Path(os.fsdecode(git("rev-parse", "--show-toplevel").removesuffix(b"\n")))
-    listing = ["ls-files", "-z", "--cached", "--deduplicate", "--full-name"]
+    listing = ["ls-files", "-z", "--cached", "--full-name"]
     names = git(*listing, "--", *patterns)
     rules = base / ".contextweighignore"
     ignored = set()
@@ -269,7 +269,7 @@ def inventory(root, patterns=(), model=None, query=None, *, cache=None):
             ).split(b"\0")
         )
     rows, skipped, excluded = [], 0, 0
-    for raw in names.split(b"\0"):
+    for raw in dict.fromkeys(names.split(b"\0")):
         if not raw:
             continue
         if raw in ignored or raw == b".contextweighignore":

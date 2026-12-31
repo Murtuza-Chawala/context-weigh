@@ -91,6 +91,34 @@ class Features(unittest.TestCase):
             self.paths(task="login", root=self.root / "src"), ["src/b.py", "src/c.js"]
         )
 
+    def test_tracked_listing_without_deduplicate_flag(self):
+        self.files({"src/keep.py": "keep", "src/ignore.log": "ignored"})
+        (self.root / ".contextweighignore").write_text("*.log\n")
+        real_check_output = subprocess.check_output
+
+        def old_git_listing(command, *args, **kwargs):
+            if "ls-files" in command:
+                if "--deduplicate" in command:
+                    raise subprocess.CalledProcessError(129, command)
+                result = real_check_output(command, *args, **kwargs)
+                return b"".join(
+                    (path + b"\0") * 2
+                    for path in result.split(b"\0")
+                    if path
+                )
+            return real_check_output(command, *args, **kwargs)
+
+        with patch("context_weigh.subprocess.check_output", side_effect=old_git_listing):
+            for root in (self.root, self.root / "src"):
+                with self.subTest(root=root):
+                    report = self.run_json(root=root)
+                    self.assertEqual(report["files"], 1)
+                    self.assertEqual(report["bytes"], 4)
+                    self.assertEqual(report["ignored"], 1)
+                    self.assertEqual(
+                        [row["path"] for row in report["largest"]], ["src/keep.py"]
+                    )
+
     def test_ignore_file_excludes_itself(self):
         self.files({".contextweighignore": "*.log\n", "example.log": "secret"})
         self.assertEqual(self.run_json()["files"], 0)
