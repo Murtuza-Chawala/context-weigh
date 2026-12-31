@@ -37,6 +37,57 @@ class Checkout(unittest.TestCase):
         return {"revision": self.ws.revision, "paths": list(paths)}
 
 
+class Recommendations(Checkout):
+    def match(self, task):
+        return self.ws.recommend({"task": task, "revision": self.ws.revision})["matches"]
+
+    def test_imports_and_explanations(self):
+        self.add("loans.py", b"import dates\ndef due_date(): pass")
+        self.add("dates.py", b"VALUE = 5")
+        self.add("unrelated.txt")
+        self.ws.scan()
+        matches = self.match("change dueDate")
+        self.assertEqual([r["path"] for r in matches], ["loans.py", "dates.py"])
+        self.assertIn("imported by loans.py", matches[1]["reasons"])
+        self.assertNotIn("VALUE", str(matches))
+        self.assertNotIn("_why", str(self.ws.cache))
+
+    def test_ineligible_and_duplicates(self):
+        self.add(".env", b"loan")
+        self.add("loan.py", b"loan example")
+        self.add("loan-copy.py", b"loan example")
+        self.add("loan-invalid.txt", b"loan\xff")
+        self.add("package-lock.json", b"loan settings")
+        self.ws.scan()
+        self.assertEqual(len(self.match("loan")), 1)
+        self.assertEqual(self.match("zebra"), [])
+
+    def test_changed_file(self):
+        path = self.add("loan.py")
+        self.ws.scan()
+        path.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "Refresh"):
+            self.match("loan")
+
+    def test_validation(self):
+        self.ws.scan()
+        for task in (None, 3, "", "   ", "!", "x" * 501):
+            with self.subTest(task=task), self.assertRaises(ValueError):
+                self.match(task)
+        with self.assertRaises(ValueError):
+            self.ws.recommend({"revision": "obsolete", "task": "loan"})
+
+    def test_demo_task(self):
+        from tools.build_demo import sample
+
+        data, _ = sample()
+        targets = next(iter(data["examples"].values()))["matches"][:2]
+        names = {r["path"] for r in targets}
+        self.assertEqual(names, {"library/loans.py", "tests/test_loans.py"})
+        size = sum(f["bundle_bytes"] for f in data["files"] if f["path"] in names)
+        self.assertEqual((size + 3) // 4, 118)
+
+
 class Scans(Checkout):
     def test_empty(self):
         report = self.ws.scan()
@@ -244,6 +295,14 @@ class HTTP(unittest.TestCase):
 
     def test_missing_body(self):
         self.assertEqual(self.send(body=b"")[0], 413)
+
+    def test_recommend_session(self):
+        self.assertEqual(self.send("/recommend", **{"X-Session": "wrong"})[0], 403)
+        revision = json.loads(self.send()[2])["revision"]
+        payload = json.dumps({"revision": revision, "task": "login"}).encode()
+        code, _, response = self.send("/recommend", payload)
+        self.assertEqual(code, 200)
+        self.assertIn("matches", json.loads(response))
 
     def test_scan_response(self):
         code, _, data = self.send()

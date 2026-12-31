@@ -11,6 +11,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from context_weigh import (
+    STOP,
+    add_dependencies,
+    words,
     checked_content,
     git_root,
     inventory,
@@ -54,6 +57,34 @@ class Workspace:
             "cached": sum(bool(r.get("_hit")) for r in rows),
             "ms": round((time.perf_counter() - start) * 1000, 1),
         }
+
+    def recommend(self, request):
+        if not self.revision or request.get("revision") != self.revision:
+            raise ValueError("Scan changed. Refresh before matching")
+        task = request.get("task")
+        if not isinstance(task, str) or len(task) > 500 or not words(task):
+            raise ValueError("Describe a task in 1 to 500 characters")
+        terms = words(task)
+        # Rank fresh samples without retaining source or task terms in the scan cache.
+        rows, _, _ = inventory(self.scope, query=terms - STOP or terms)
+        if git_root(self.scope).resolve() != self.root or len(rows) != len(self.rows):
+            raise ValueError("Repository changed. Refresh before matching")
+        eligible = []
+        for row in rows:
+            old = self.rows.get(row["path"])
+            if not old or row["_digest"] != old["_digest"]:
+                raise ValueError("Repository changed. Refresh before matching")
+            if not (old["sensitive"] or old["invalid_utf8"] or old["flags"]):
+                eligible.append(row)
+        add_dependencies(eligible)
+        eligible.sort(key=lambda r: (-r["_score"], r["tokens"], r["path"]))
+        seen = set()
+        matches = []
+        for row in eligible:
+            if row["_score"] and row["_digest"] not in seen:
+                seen.add(row["_digest"])
+                matches.append({"path": row["path"], "reasons": row["_why"]})
+        return {"matches": matches}
 
     def preview(self, request):
         if not self.revision or request.get("revision") != self.revision:
@@ -136,7 +167,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(
                 403, {"error": "Reopen the local URL printed in your terminal."}
             )
-        if self.path not in ("/scan", "/preview"):
+        if self.path not in ("/scan", "/preview", "/recommend"):
             return self.respond(404, {})
         try:
             size = int(self.headers.get("Content-Length", "0"))
@@ -147,7 +178,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.respond(400, {"error": "Invalid request"})
             ws = self.server.workspace
             with ws.lock:
-                result = ws.scan() if self.path == "/scan" else ws.preview(payload)
+                if self.path == "/scan":
+                    result = ws.scan()
+                elif self.path == "/recommend":
+                    result = ws.recommend(payload)
+                else:
+                    result = ws.preview(payload)
         except (ValueError, RecursionError) as exc:
             return self.respond(400, {"error": str(exc)})
         except (OSError, subprocess.CalledProcessError):

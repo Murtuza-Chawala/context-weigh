@@ -57,6 +57,21 @@
         </div>
       </div>
       <div role="alert" id="error" hidden></div>
+      <section class="card task-panel" aria-labelledby="taskTitle">
+        <h2 id="taskTitle">Choose files for a task</h2>
+        <form id="taskForm">
+          <input id="task" aria-label="Coding task" placeholder="Fix session expiry and update its tests"
+            maxlength="500" required autocomplete="off" spellcheck="false" />
+          <button id="match" class="primary" disabled>Match files</button>
+        </form>
+        <div id="taskStatus" role="status">Rank the whole scan locally. Review suggestions before replacing your selection.</div>
+        <details id="why" hidden>
+          <summary>Why these files?</summary>
+          <ul id="reasons"></ul>
+        </details>
+        <button id="apply" hidden>Use suggestions</button>
+        <button id="undo" hidden>Undo selection</button>
+      </section>
       <section class="grid">
         <div class="card visual">
           <div class="row">

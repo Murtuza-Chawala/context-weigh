@@ -693,6 +693,22 @@ select {
 #summary.over {
   color: var(--danger);
 }
+.task-panel {
+  margin-bottom: 18px;
+  background: linear-gradient(105deg, var(--paper) 65%, var(--soft));
+  overflow-wrap: anywhere;
+}
+.task-panel [hidden] { display: none; }
+#taskForm { display: flex; gap: 10px; margin: 12px 0; }
+#task { flex: 1; font-size: 16px; }
+#taskStatus, #reasons { color: var(--sub); font-size: 14px; line-height: 1.55; }
+#why, #apply, #undo { margin-top: 12px; }
+#why summary { color: var(--accent); font-weight: 600; cursor: pointer; }
+#reasons { padding-left: 20px; max-height: 220px; overflow: auto; }
+#reasons li { padding: 4px 0; }
+@media (max-width: 540px) {
+  #taskForm { flex-direction: column; }
+}
 
 .sample {padding:12px 0;display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
 .sample a {color:var(--accent);font-weight:600}
@@ -748,14 +764,13 @@ select {
       <section id="mission" aria-labelledby="goal" hidden>
         <h2 id="goal">Can you fix a loan period in 120 tokens?</h2>
         <p>Change the default from 14 days to 21 and update its test. Try
-        <b>Fit to budget</b>, then toggle files on the map or in the table.
+        <b>Fit to budget</b>, then <b>Match files</b> and <b>Use suggestions</b>.
         Your goal is to pick the files you would send to a coding assistant.</p>
         <p id="progress" role="status"></p>
         <details>
           <summary>Show a working selection</summary>
           <p>Keep only <code>library/loans.py</code> and <code>tests/test_loans.py</code>.
-          Their Markdown takes an estimated 118 tokens. The dashboard chooses
-          small files first. For task-based ranking, try the <a href="./#commands">CLI</a>.</p>
+          Their Markdown takes an estimated 118 tokens. Fit picks smaller files first. Match files uses task relevance.</p>
         </details>
         <a href="https://github.com/ontaraai1207/context-weigh/issues/8">What surprised you? Reply on GitHub ↗</a>
         <p>Only fictional files are used. Nothing is submitted automatically.
@@ -781,6 +796,20 @@ select {
         </div>
       </div>
       <div role="alert" id="error" hidden></div>
+      <section class="card task-panel" aria-labelledby="taskTitle">
+        <h2 id="taskTitle">Choose files for a task</h2>
+        <form id="taskForm">
+          <select id="task" aria-label="Example task"></select>
+          <button id="match" class="primary" disabled>Match files</button>
+        </form>
+        <div id="taskStatus" role="status">Preset tasks use rankings computed offline by Context Weigh. Review suggestions before replacing your selection.</div>
+        <details id="why" hidden>
+          <summary>Why these files?</summary>
+          <ul id="reasons"></ul>
+        </details>
+        <button id="apply" hidden>Use suggestions</button>
+        <button id="undo" hidden>Undo selection</button>
+      </section>
       <section class="grid">
         <div class="card visual">
           <div class="row">
@@ -953,7 +982,10 @@ function error(message = "") {
   $("error").hidden = !message;
 }
 
-const [sample, parts] = [{"budget": 240, "files": [{"bundle_bytes": 2660, "bytes": 2619, "flags": ["lockfile"], "folder": ".", "invalid_utf8": false, "language": "JSON", "path": "package-lock.json", "sensitive": false, "tokens": 655}, {"bundle_bytes": 858, "bytes": 821, "flags": [], "folder": "data", "invalid_utf8": false, "language": "Other", "path": "data/books.csv", "sensitive": false, "tokens": 206}, {"bundle_bytes": 266, "bytes": 224, "flags": [], "folder": "tests", "invalid_utf8": false, "language": "Python", "path": "tests/test_loans.py", "sensitive": false, "tokens": 56}, {"bundle_bytes": 204, "bytes": 165, "flags": [], "folder": "library", "invalid_utf8": false, "language": "Python", "path": "library/loans.py", "sensitive": false, "tokens": 42}, {"bundle_bytes": 186, "bytes": 145, "flags": [], "folder": "library", "invalid_utf8": false, "language": "Python", "path": "library/catalog.py", "sensitive": false, "tokens": 37}, {"bundle_bytes": 94, "bytes": 62, "flags": [], "folder": ".", "invalid_utf8": false, "language": "Markdown", "path": "README.md", "sensitive": false, "tokens": 16}], "name": "book-club"}, {"README.md": "## \"README.md\" (full)\n\n```\n# Book club\n\nRun python -m unittest to check the loan period.\n```\n\n", "data/books.csv": "## \"data/books.csv\" (full)\n\n```\nid,title,year\n1,Tales of the sea vol. 1,1981\n2,Tales of the sea vol. 2,1982\n3,Tales of the sea vol. 3,1983\n4,Tales of the sea vol. 4,1984\n5,Tales of the sea vol. 5,1985\n6,Tales of the sea vol. 6,1986\n7,Tales of the sea vol. 7,1987\n8,Tales of the sea vol. 8,1988\n9,Tales of the sea vol. 9,1989\n10,Tales of the sea vol. 10,1990\n11,Tales of the sea vol. 11,1991\n12,Tales of the sea vol. 12,1992\n13,Tales of the sea vol. 13,1993\n14,Tales of the sea vol. 14,1994\n15,Tales of the sea vol. 15,1995\n16,Tales of the sea vol. 16,1996\n17,Tales of the sea vol. 17,1997\n18,Tales of the sea vol. 18,1998\n19,Tales of the sea vol. 19,1999\n20,Tales of the sea vol. 20,2000\n21,Tales of the sea vol. 21,2001\n22,Tales of the sea vol. 22,2002\n23,Tales of the sea vol. 23,2003\n24,Tales of the sea vol. 24,2004\n25,Tales of the sea vol. 25,2005\n```\n\n", "library/catalog.py": "## \"library/catalog.py\" (full)\n\n```\ndef find_by_title(books, query):\n    needle = query.strip().casefold()\n    return [book for book in books if needle in book[\"title\"].casefold()]\n```\n\n", "library/loans.py": "## \"library/loans.py\" (full)\n\n```\nfrom datetime import timedelta\n\n\ndef due_date(borrowed, days=14):\n    \"\"\"Return the last day a member may keep a book.\"\"\"\n    return borrowed + timedelta(days=days)\n```\n\n", "package-lock.json": "## \"package-lock.json\" (full)\n\n```\n{\n  \"name\": \"book-club\",\n  \"lockfileVersion\": 3,\n  \"packages\": {\n    \"node_modules/sample-0\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-1\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-2\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-3\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-4\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-5\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-6\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-7\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-8\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-9\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-10\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-11\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-12\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-13\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-14\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-15\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-16\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-17\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-18\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-19\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-20\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-21\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-22\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-23\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-24\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-25\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-26\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-27\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-28\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-29\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-30\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-31\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-32\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-33\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-34\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-35\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-36\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-37\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-38\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-39\": {\n      \"version\": \"1.0.0\"\n    }\n  }\n}\n```\n\n", "tests/test_loans.py": "## \"tests/test_loans.py\" (full)\n\n```\nimport unittest\nfrom datetime import date\n\nfrom library.loans import due_date\n\n\nclass LoanTests(unittest.TestCase):\n    def test_month_boundary(self):\n        self.assertEqual(due_date(date(2026, 1, 28)), date(2026, 2, 11))\n```\n\n"}];
+const [sample, parts] = [{"budget": 240, "examples": {"Change loan period and update its test": {"matches": [{"path": "tests/test_loans.py", "reasons": ["filename: loan, test", "content: loan, test", "defines: loan, test"]}, {"path": "library/loans.py", "reasons": ["filename: loan", "imported by tests/test_loans.py"]}, {"path": "README.md", "reasons": ["content: loan, period"]}]}, "Fix catalog title search": {"matches": [{"path": "library/catalog.py", "reasons": ["filename: catalog", "content: title", "defines: title"]}, {"path": "data/books.csv", "reasons": ["content: title"]}]}, "Inspect books CSV": {"matches": [{"path": "data/books.csv", "reasons": ["filename: books"]}, {"path": "library/catalog.py", "reasons": ["content: books"]}]}}, "files": [{"bundle_bytes": 2660, "bytes": 2619, "flags": ["lockfile"], "folder": ".", "invalid_utf8": false, "language": "JSON", "path": "package-lock.json", "sensitive": false, "tokens": 655}, {"bundle_bytes": 858, "bytes": 821, "flags": [], "folder": "data", "invalid_utf8": false, "language": "Other", "path": "data/books.csv", "sensitive": false, "tokens": 206}, {"bundle_bytes": 266, "bytes": 224, "flags": [], "folder": "tests", "invalid_utf8": false, "language": "Python", "path": "tests/test_loans.py", "sensitive": false, "tokens": 56}, {"bundle_bytes": 204, "bytes": 165, "flags": [], "folder": "library", "invalid_utf8": false, "language": "Python", "path": "library/loans.py", "sensitive": false, "tokens": 42}, {"bundle_bytes": 186, "bytes": 145, "flags": [], "folder": "library", "invalid_utf8": false, "language": "Python", "path": "library/catalog.py", "sensitive": false, "tokens": 37}, {"bundle_bytes": 94, "bytes": 62, "flags": [], "folder": ".", "invalid_utf8": false, "language": "Markdown", "path": "README.md", "sensitive": false, "tokens": 16}], "name": "book-club"}, {"README.md": "## \"README.md\" (full)\n\n```\n# Book club\n\nRun python -m unittest to check the loan period.\n```\n\n", "data/books.csv": "## \"data/books.csv\" (full)\n\n```\nid,title,year\n1,Tales of the sea vol. 1,1981\n2,Tales of the sea vol. 2,1982\n3,Tales of the sea vol. 3,1983\n4,Tales of the sea vol. 4,1984\n5,Tales of the sea vol. 5,1985\n6,Tales of the sea vol. 6,1986\n7,Tales of the sea vol. 7,1987\n8,Tales of the sea vol. 8,1988\n9,Tales of the sea vol. 9,1989\n10,Tales of the sea vol. 10,1990\n11,Tales of the sea vol. 11,1991\n12,Tales of the sea vol. 12,1992\n13,Tales of the sea vol. 13,1993\n14,Tales of the sea vol. 14,1994\n15,Tales of the sea vol. 15,1995\n16,Tales of the sea vol. 16,1996\n17,Tales of the sea vol. 17,1997\n18,Tales of the sea vol. 18,1998\n19,Tales of the sea vol. 19,1999\n20,Tales of the sea vol. 20,2000\n21,Tales of the sea vol. 21,2001\n22,Tales of the sea vol. 22,2002\n23,Tales of the sea vol. 23,2003\n24,Tales of the sea vol. 24,2004\n25,Tales of the sea vol. 25,2005\n```\n\n", "library/catalog.py": "## \"library/catalog.py\" (full)\n\n```\ndef find_by_title(books, query):\n    needle = query.strip().casefold()\n    return [book for book in books if needle in book[\"title\"].casefold()]\n```\n\n", "library/loans.py": "## \"library/loans.py\" (full)\n\n```\nfrom datetime import timedelta\n\n\ndef due_date(borrowed, days=14):\n    \"\"\"Return the last day a member may keep a book.\"\"\"\n    return borrowed + timedelta(days=days)\n```\n\n", "package-lock.json": "## \"package-lock.json\" (full)\n\n```\n{\n  \"name\": \"book-club\",\n  \"lockfileVersion\": 3,\n  \"packages\": {\n    \"node_modules/sample-0\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-1\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-2\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-3\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-4\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-5\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-6\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-7\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-8\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-9\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-10\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-11\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-12\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-13\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-14\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-15\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-16\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-17\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-18\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-19\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-20\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-21\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-22\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-23\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-24\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-25\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-26\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-27\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-28\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-29\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-30\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-31\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-32\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-33\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-34\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-35\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-36\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-37\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-38\": {\n      \"version\": \"1.0.0\"\n    },\n    \"node_modules/sample-39\": {\n      \"version\": \"1.0.0\"\n    }\n  }\n}\n```\n\n", "tests/test_loans.py": "## \"tests/test_loans.py\" (full)\n\n```\nimport unittest\nfrom datetime import date\n\nfrom library.loans import due_date\n\n\nclass LoanTests(unittest.TestCase):\n    def test_month_boundary(self):\n        self.assertEqual(due_date(date(2026, 1, 28)), date(2026, 2, 11))\n```\n\n"}];
+for (const task of Object.keys(sample.examples)) {
+  $("task").add(new Option(task, task));
+}
 const challenge = location.hash === "#challenge";
 $("mission").hidden = !challenge;
 $("start").hidden = challenge;
@@ -977,6 +1009,7 @@ function checkChoice() {
 }
 async function request(path, body) {
   if (path === "/scan") return { ...sample, budget: challenge ? 120 : sample.budget };
+  if (path === "/recommend") return sample.examples[body.task];
   const markdown = body.paths.map(name => parts[name]).join("");
   return { markdown, tokens: Math.ceil(new TextEncoder().encode(markdown).length / 4) };
 }
@@ -1195,6 +1228,84 @@ function table() {
   $("prev").disabled = page === 0;
   $("next").disabled = start + pageSize >= current.length;
 }
+let plan = null, previous = null, generation = 0;
+const taskHint = $("taskStatus").textContent;
+function resetPlan() {
+  generation++;
+  plan = null;
+  $("apply").hidden = $("why").hidden = true;
+  $("reasons").replaceChildren();
+  $("taskStatus").textContent = taskHint;
+}
+$("task").oninput = resetPlan;
+$("taskForm").onsubmit = async (event) => {
+  event.preventDefault();
+  if (busy || !limit() || !data) return;
+  resetPlan();
+  const ticket = generation, budget = limit();
+  const task = $("task").value.trim();
+  busy = true;
+  metrics();
+  $("refresh").disabled = true;
+  $("taskStatus").textContent = "Matching files locally…";
+  try {
+    const { matches } = await request("/recommend", { revision: data.revision, task });
+    if (ticket !== generation) return;
+    const byPath = new Map(files.map(f => [f.path, f]));
+    const cap = Math.min(budget * 4, 16 * 1024 * 1024);
+    const next = new Set();
+    let used = 0, skipped = 0;
+    for (const { path, reasons } of matches) {
+      const f = byPath.get(path);
+      if (!f || !selectable(f) || f.flags.length) continue;
+      const fits = used + f.bundle_bytes <= cap;
+      if (fits) {
+        next.add(path);
+        used += f.bundle_bytes;
+      } else skipped++;
+      const item = element("li");
+      item.append(element("strong", path), " · ", fits ? "Fits" : "Too large for remaining space",
+        " · ", reasons.join(" · "));
+      $("reasons").append(item);
+    }
+    $("why").hidden = !matches.length;
+    $("why").open = !next.size;
+    const result = next.size
+      ? fmt(next.size) + " suggested · " + fmt(Math.ceil(used / 4)) + " estimated tokens with Markdown"
+      : matches.length ? "No matches fit. Increase the budget or pick files manually."
+      : "No eligible matches. Try a filename or function name. Your selection is unchanged.";
+    $("taskStatus").textContent = result + (skipped ? " · " + fmt(skipped) + " omitted for space" : "")
+      + (budget * 4 > cap ? " · 16 MiB preview limit" : "");
+    plan = next;
+    $("apply").hidden = !next.size;
+  } catch (e) {
+    if (ticket === generation) $("taskStatus").textContent = e.message;
+  } finally {
+    busy = false;
+    $("refresh").disabled = false;
+    metrics();
+  }
+};
+$("apply").onclick = () => {
+  if (!plan?.size || busy) return;
+  previous = picked;
+  picked = new Set(plan);
+  $("undo").hidden = false;
+  $("apply").hidden = true;
+  $("taskStatus").textContent = "Suggestions applied across all files. Review the bundle in Preview & export.";
+  update();
+  $("undo").focus({ preventScroll: true });
+};
+$("undo").onclick = () => {
+  if (!previous || busy) return;
+  picked = previous;
+  previous = null;
+  $("undo").hidden = true;
+  resetPlan();
+  update();
+  $("match").focus({ preventScroll: true });
+};
+
 function metrics() {
   checkChoice();
   const chosen = files.filter((f) => picked.has(f.path));
@@ -1223,6 +1334,9 @@ function metrics() {
   $("fill").style.width = (all ? (100 * raw) / all : 0) + "%";
   $("saved").textContent = fmt(all - raw) + " tokens removed";
   $("picked").textContent = fmt(chosen.length) + " selected";
+  $("match").disabled = busy || !budget || !data;
+  $("undo").disabled = busy;
+  $("apply").disabled = busy;
   $("preview").disabled = busy || !chosen.length || !budget;
   $("cleanup").disabled = !chosen.some(flagged);
   $("fit").disabled = !budget || !chosen.length;
@@ -1233,6 +1347,9 @@ function update() {
   table();
 }
 async function refresh() {
+  resetPlan();
+  previous = null;
+  $("undo").hidden = true;
   busy = true;
   $("refresh").disabled = true;
   metrics();
@@ -1305,7 +1422,7 @@ $("fit").onclick = () => {
 $("fit").title =
   "Keep smaller unflagged files first, allowing for Markdown headings";
 $("all").onchange = () => mark(current, $("all").checked);
-$("limit").oninput = metrics;
+$("limit").oninput = () => { resetPlan(); metrics(); };
 $("search").oninput = $("filter").onchange = () => {
   page = 0;
   table();

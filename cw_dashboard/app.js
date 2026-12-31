@@ -261,6 +261,84 @@ function table() {
   $("prev").disabled = page === 0;
   $("next").disabled = start + pageSize >= current.length;
 }
+let plan = null, previous = null, generation = 0;
+const taskHint = $("taskStatus").textContent;
+function resetPlan() {
+  generation++;
+  plan = null;
+  $("apply").hidden = $("why").hidden = true;
+  $("reasons").replaceChildren();
+  $("taskStatus").textContent = taskHint;
+}
+$("task").oninput = resetPlan;
+$("taskForm").onsubmit = async (event) => {
+  event.preventDefault();
+  if (busy || !limit() || !data) return;
+  resetPlan();
+  const ticket = generation, budget = limit();
+  const task = $("task").value.trim();
+  busy = true;
+  metrics();
+  $("refresh").disabled = true;
+  $("taskStatus").textContent = "Matching files locally…";
+  try {
+    const { matches } = await request("/recommend", { revision: data.revision, task });
+    if (ticket !== generation) return;
+    const byPath = new Map(files.map(f => [f.path, f]));
+    const cap = Math.min(budget * 4, 16 * 1024 * 1024);
+    const next = new Set();
+    let used = 0, skipped = 0;
+    for (const { path, reasons } of matches) {
+      const f = byPath.get(path);
+      if (!f || !selectable(f) || f.flags.length) continue;
+      const fits = used + f.bundle_bytes <= cap;
+      if (fits) {
+        next.add(path);
+        used += f.bundle_bytes;
+      } else skipped++;
+      const item = element("li");
+      item.append(element("strong", path), " · ", fits ? "Fits" : "Too large for remaining space",
+        " · ", reasons.join(" · "));
+      $("reasons").append(item);
+    }
+    $("why").hidden = !matches.length;
+    $("why").open = !next.size;
+    const result = next.size
+      ? fmt(next.size) + " suggested · " + fmt(Math.ceil(used / 4)) + " estimated tokens with Markdown"
+      : matches.length ? "No matches fit. Increase the budget or pick files manually."
+      : "No eligible matches. Try a filename or function name. Your selection is unchanged.";
+    $("taskStatus").textContent = result + (skipped ? " · " + fmt(skipped) + " omitted for space" : "")
+      + (budget * 4 > cap ? " · 16 MiB preview limit" : "");
+    plan = next;
+    $("apply").hidden = !next.size;
+  } catch (e) {
+    if (ticket === generation) $("taskStatus").textContent = e.message;
+  } finally {
+    busy = false;
+    $("refresh").disabled = false;
+    metrics();
+  }
+};
+$("apply").onclick = () => {
+  if (!plan?.size || busy) return;
+  previous = picked;
+  picked = new Set(plan);
+  $("undo").hidden = false;
+  $("apply").hidden = true;
+  $("taskStatus").textContent = "Suggestions applied across all files. Review the bundle in Preview & export.";
+  update();
+  $("undo").focus({ preventScroll: true });
+};
+$("undo").onclick = () => {
+  if (!previous || busy) return;
+  picked = previous;
+  previous = null;
+  $("undo").hidden = true;
+  resetPlan();
+  update();
+  $("match").focus({ preventScroll: true });
+};
+
 function metrics() {
   const chosen = files.filter((f) => picked.has(f.path));
   const raw = tokens(chosen),
@@ -288,6 +366,9 @@ function metrics() {
   $("fill").style.width = (all ? (100 * raw) / all : 0) + "%";
   $("saved").textContent = fmt(all - raw) + " tokens removed";
   $("picked").textContent = fmt(chosen.length) + " selected";
+  $("match").disabled = busy || !budget || !data;
+  $("undo").disabled = busy;
+  $("apply").disabled = busy;
   $("preview").disabled = busy || !chosen.length || !budget;
   $("cleanup").disabled = !chosen.some(flagged);
   $("fit").disabled = !budget || !chosen.length;
@@ -298,6 +379,9 @@ function update() {
   table();
 }
 async function refresh() {
+  resetPlan();
+  previous = null;
+  $("undo").hidden = true;
   busy = true;
   $("refresh").disabled = true;
   metrics();
@@ -378,7 +462,7 @@ $("fit").onclick = () => {
 $("fit").title =
   "Keep smaller unflagged files first, allowing for Markdown headings";
 $("all").onchange = () => mark(current, $("all").checked);
-$("limit").oninput = metrics;
+$("limit").oninput = () => { resetPlan(); metrics(); };
 $("search").oninput = $("filter").onchange = () => {
   page = 0;
   table();

@@ -684,3 +684,19 @@ select {
 #summary.over {
   color: var(--danger);
 }
+.task-panel {
+  margin-bottom: 18px;
+  background: linear-gradient(105deg, var(--paper) 65%, var(--soft));
+  overflow-wrap: anywhere;
+}
+.task-panel [hidden] { display: none; }
+#taskForm { display: flex; gap: 10px; margin: 12px 0; }
+#task { flex: 1; font-size: 16px; }
+#taskStatus, #reasons { color: var(--sub); font-size: 14px; line-height: 1.55; }
+#why, #apply, #undo { margin-top: 12px; }
+#why summary { color: var(--accent); font-weight: 600; cursor: pointer; }
+#reasons { padding-left: 20px; max-height: 220px; overflow: auto; }
+#reasons li { padding: 4px 0; }
+@media (max-width: 540px) {
+  #taskForm { flex-direction: column; }
+}

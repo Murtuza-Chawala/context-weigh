@@ -225,7 +225,7 @@
     <main>
       <section class="hero">
         <div>
-          <div class="kicker">Developer guide · 1.0.1</div>
+          <div class="kicker">Developer guide · 1.1.0</div>
           <h1>Which files <span>fit?</span></h1>
           <p>
             Give Context Weigh a coding task and a token budget. See what takes
@@ -259,7 +259,7 @@
           Use a virtual environment. Run the following from the folder where you
           keep projects.
         </p>
-        <pre><code>git clone --branch v1.0.1 --depth 1 https://github.com/ontaraai1207/context-weigh.git
+        <pre><code>git clone --branch v1.1.0 --depth 1 https://github.com/ontaraai1207/context-weigh.git
 cd context-weigh
 python -m pip install .
 context-weigh --version
@@ -268,6 +268,17 @@ context-weigh dashboard</code></pre>
           Switch to your own Git checkout to analyze it. The dashboard opens in
           your browser. Keep its URL private and stop the server with Ctrl+C.
         </p>
+      </section>
+      <section id="tasks">
+        <div class="kicker">New in 1.1</div>
+        <h2>Choose files for the change you want to make</h2>
+        <p>Describe a task and choose <strong>Match files</strong>. Open
+        <strong>Why these files?</strong> to inspect matches and omissions.
+        <strong>Use suggestions</strong> replaces the full selection. You can undo
+        it before refreshing. Try <a href="try.html#challenge">the 120-token example</a>
+        to compare task ranking with size-based fitting.</p>
+        <p>The installed dashboard ranks free text locally. The browser demo
+        uses preset tasks on fictional files. Always review the result before sharing.</p>
       </section>
       <section id="keyboard">
         <div class="kicker">02 / Keyboard</div>

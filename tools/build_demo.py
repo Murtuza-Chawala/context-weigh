@@ -58,7 +58,11 @@ def sample():
             name: workspace.preview({"revision": scan["revision"], "paths": [name]})["markdown"]
             for name in EXAMPLE
         }
-        return {"name": "book-club", "budget": scan["budget"], "files": scan["files"]}, parts
+        examples = {
+            task: workspace.recommend({"revision": scan["revision"], "task": task})
+            for task in ("Change loan period and update its test", "Fix catalog title search", "Inspect books CSV")
+        }
+        return {"examples": examples, "name": "book-club", "budget": scan["budget"], "files": scan["files"]}, parts
 
 
 def build():
@@ -68,6 +72,9 @@ def build():
     end = script.index("function limit()", start)
     adapter = """
 const [sample, parts] = SAMPLE_DATA;
+for (const task of Object.keys(sample.examples)) {
+  $("task").add(new Option(task, task));
+}
 const challenge = location.hash === "#challenge";
 $("mission").hidden = !challenge;
 $("start").hidden = challenge;
@@ -91,6 +98,7 @@ function checkChoice() {
 }
 async function request(path, body) {
   if (path === "/scan") return { ...sample, budget: challenge ? 120 : sample.budget };
+  if (path === "/recommend") return sample.examples[body.task];
   const markdown = body.paths.map(name => parts[name]).join("");
   return { markdown, tokens: Math.ceil(new TextEncoder().encode(markdown).length / 4) };
 }
@@ -117,6 +125,10 @@ async function request(path, body) {
 #mission code {overflow-wrap:anywhere}
 """
     html = (UI / "index.html").read_text(encoding="utf8")
+    start = html.index('<input id="task"')
+    end = html.index('/>', start) + 2
+    html = html[:start] + '<select id="task" aria-label="Example task"></select>' + html[end:]
+    html = html.replace("Rank the whole scan locally.", "Preset tasks use rankings computed offline by Context Weigh.")
     html = html.replace('Repository overview', 'Interactive demo')
     html = html.replace('<title>', """<meta name="description" content="Choose files for a coding task in a sample Git repo. Try the 120-token challenge without installing or uploading anything." />
     <meta property="og:title" content="Context Weigh · Which files would you keep in 120 tokens?" />
@@ -135,14 +147,13 @@ async function request(path, body) {
       <section id="mission" aria-labelledby="goal" hidden>
         <h2 id="goal">Can you fix a loan period in 120 tokens?</h2>
         <p>Change the default from 14 days to 21 and update its test. Try
-        <b>Fit to budget</b>, then toggle files on the map or in the table.
+        <b>Fit to budget</b>, then <b>Match files</b> and <b>Use suggestions</b>.
         Your goal is to pick the files you would send to a coding assistant.</p>
         <p id="progress" role="status"></p>
         <details>
           <summary>Show a working selection</summary>
           <p>Keep only <code>library/loans.py</code> and <code>tests/test_loans.py</code>.
-          Their Markdown takes an estimated 118 tokens. The dashboard chooses
-          small files first. For task-based ranking, try the <a href="./#commands">CLI</a>.</p>
+          Their Markdown takes an estimated 118 tokens. Fit picks smaller files first. Match files uses task relevance.</p>
         </details>
         <a href="https://github.com/ontaraai1207/context-weigh/issues/8">What surprised you? Reply on GitHub ↗</a>
         <p>Only fictional files are used. Nothing is submitted automatically.

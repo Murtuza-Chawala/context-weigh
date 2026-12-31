@@ -19,7 +19,7 @@ Did the shortlist miss a file? [Share a small fictional example](https://github.
 In a Python 3.9+ virtual environment with Git installed, run these commands.
 
 ~~~sh
-python -m pip install https://github.com/ontaraai1207/context-weigh/releases/download/v1.0.1/context_weigh-1.0.1-py3-none-any.whl
+python -m pip install https://github.com/ontaraai1207/context-weigh/releases/download/v1.1.0/context_weigh-1.1.0-py3-none-any.whl
 context-weigh --version
 ~~~
 
@@ -33,10 +33,10 @@ That's why I added `select`. Now I can search for a specific function like `crea
 
 ## Try it
 
-Install the [v1.0.1 release](https://github.com/ontaraai1207/context-weigh/releases/tag/v1.0.1) in a virtual environment directly from GitHub.
+Install the [v1.1.0 release](https://github.com/ontaraai1207/context-weigh/releases/tag/v1.1.0) in a virtual environment directly from GitHub.
 
 ```sh
-git clone --branch v1.0.1 --depth 1 https://github.com/ontaraai1207/context-weigh.git
+git clone --branch v1.1.0 --depth 1 https://github.com/ontaraai1207/context-weigh.git
 cd context-weigh
 python -m pip install .
 context-weigh --version
@@ -72,6 +72,8 @@ context-weigh dashboard --budget 8000
 
 Click files or folders in the token map to change the selection. The language chart shows the full scan. Compare raw file tokens with the selected contents, then check the ring for the estimate **including Markdown**. The dashboard uses four bytes per token. Use the CLI with `--tokenizer` for a model-specific count.
 
+- **Match files** ranks the whole scan locally using task words in names, paths, the first 128 KiB of text, definitions and import links. Try `change loan period and update its test`. Inspect **Why these files?** for matches and files that exceed the remaining budget. Generated or flagged files, protected files, invalid UTF-8 and duplicate content are skipped. Suggestions count Markdown formatting and respect the 16 MiB preview cap.
+- **Use suggestions** replaces your selection across all filters. **Undo selection** restores the state before the last application, including any files you subsequently toggled. Refresh clears undo history. Ranking reads the working tree again. If files changed, refresh first.
 - **Fit to budget** keeps the smallest unflagged files from the current selection first. Use the file explorer to add important files back. For task relevance, use `context-weigh bundle`.
 - **Preview & export** shows the exact Markdown before download. Over-budget downloads are blocked. Previews are limited to 16 MiB. Sensitive-file checks can miss secrets or block safe examples. Review the result before sharing.
 - **Refresh** rechecks Git and the ignore rules. New files after the first scan start unchecked. The in-memory cache stores metadata and fingerprints for unchanged files. Selected contents are verified again before preview.
@@ -169,7 +171,7 @@ I still use the size report when I want a quick overview. Two updates changed ho
 - In [0.5.0](https://github.com/ontaraai1207/context-weigh/commit/415051e3f4b3354b5e103b081df9ef5770894f34), I added Markdown bundles. Now I can pin a file I know matters, give recent edits priority and preview the result before saving it. When a file is too large, even a short outline of its functions can help me decide what to look at next.
 - In 0.7.0, I added a local dashboard so I can see which files take up the most space, change my selection and check the finished Markdown before downloading it.
 
-The test suite has grown from 5 to 120 cases. One detail I care about is counting the Markdown headings and code fences too. It's frustrating to choose files that just fit and then go over budget as soon as you put the prompt together.
+The test suite has grown from 5 to more than 120 cases. One detail I care about is counting the Markdown headings and code fences too. It's frustrating to choose files that just fit and then go over budget as soon as you put the prompt together.
 
 ## Contributing
 

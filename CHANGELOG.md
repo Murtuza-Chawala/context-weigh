@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 · 2026-12-31
+
+- Match files to a task in the local dashboard. Review reasons and budget omissions, apply suggestions and undo the selection. Matching uses the CLI ranking logic and accounts for Markdown overhead.
+- Compare size-based fitting with task matching in the [interactive sample](https://ontaraai1207.github.io/context-weigh/try.html#challenge).
+- Git inventories deduplicate tracked paths in Python for compatibility with older Git versions without `ls-files --deduplicate` ([#9](https://github.com/ontaraai1207/context-weigh/issues/9)).
+- Recognize explicit JavaScript and TypeScript module extensions, contributed by [Saksham576](https://github.com/ontaraai1207/context-weigh/pull/5).
+- Separate launch runs from routine CI cancellation. Publication still requires macOS, Linux, Windows and package checks.
+
 ## 1.0.1 · 2026-12-31
 
 - Vue and Svelte components appear separately in language reports. File sizes and overall estimates are unchanged.
