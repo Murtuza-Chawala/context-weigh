@@ -12,7 +12,7 @@ Did the shortlist miss a file? [Share a small fictional example](https://github.
 
 **[Share a first impression](https://github.com/ontaraai1207/context-weigh/issues/new?template=feedback.yml)** · [First contribution](https://github.com/ontaraai1207/context-weigh/issues/7)
 
-Try Fit to budget in the sample dashboard. Which file would you keep if you had to cut one more?
+[Try the 120-token challenge](https://ontaraai1207.github.io/context-weigh/try.html#challenge). Change a loan period from 14 to 21 days and keep the test that checks it. Compare your choices with **Fit to budget**. [What did you expect it to keep?](https://github.com/ontaraai1207/context-weigh/issues/8)
 
 ## Install the released wheel
 
