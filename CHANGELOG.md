@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1 · 2026-12-31
+
+- Vue and Svelte components appear separately in language reports. File sizes and overall estimates are unchanged.
+- Closing Preview returns focus to its button. Deselecting a filtered row moves focus to a remaining checkbox or the filter.
+- Added a [keyboard walkthrough](https://ontaraai1207.github.io/context-weigh/#keyboard) contributed by [JuanWithJunJie](https://github.com/ontaraai1207/context-weigh/pull/3) and a browser regression check for the sequence.
+- The [interactive sample](https://ontaraai1207.github.io/context-weigh/try.html) ships in the source archive and works offline.
+- Release checks now require macOS 15 Intel alongside Windows and Linux.
+
 ## 1.0.0 · 2026-12-31
 
 - Added optional offline cl100k_base counts, improved filename ranking and fixed false positives on common credential references. See the [benchmark](benchmarks/README.md) for results and limitations.

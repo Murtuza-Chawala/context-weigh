@@ -15,9 +15,11 @@ import sys
 from collections import defaultdict
 from pathlib import Path, PurePosixPath
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 LANGUAGES = {
+    "vue": "Vue",
+    "svelte": "Svelte",
     "py": "Python",
     "pyi": "Python",
     "js": "JavaScript",

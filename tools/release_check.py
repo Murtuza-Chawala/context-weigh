@@ -68,6 +68,7 @@ def main():
             "README.md",
             "pyproject.toml",
             "test_dashboard.py",
+            "docs/try.html",
             "cw_dashboard/app.js",
             "tools/release_check.py",
         ]:

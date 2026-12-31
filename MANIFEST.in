@@ -3,5 +3,5 @@ include benchmark.py test_*.py action.yml
 recursive-include tools *.py
 recursive-include vscode *.js *.json
 include .githooks/pre-commit
-include docs/index.html docs/logo.svg docs/RELEASE.md docs/demo.gif docs/dashboard.png
+include docs/try.html docs/index.html docs/logo.svg docs/RELEASE.md docs/demo.gif docs/dashboard.png
 recursive-include benchmarks *.py *.json *.md

@@ -11,7 +11,6 @@ For dashboard changes, rebuild the [interactive demo](https://ontaraai1207.githu
 
 ## Small starter contributions
 
-- [Help group Vue and Svelte files by language](https://github.com/ontaraai1207/context-weigh/issues/1). Check the thread before starting.
 
 - Add an unfamiliar file extension to the language mapping and cover it with a test.
 - Document an example where a task name matches multiple unrelated files.

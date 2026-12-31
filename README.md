@@ -20,10 +20,10 @@ That's why I added `select`. Now I can search for a specific function like `crea
 
 ## Try it
 
-Install the [v1.0.0 release](https://github.com/ontaraai1207/context-weigh/releases/tag/v1.0.0) in a virtual environment directly from GitHub.
+Install the [v1.0.1 release](https://github.com/ontaraai1207/context-weigh/releases/tag/v1.0.1) in a virtual environment directly from GitHub.
 
 ```sh
-git clone --branch v1.0.0 --depth 1 https://github.com/ontaraai1207/context-weigh.git
+git clone --branch v1.0.1 --depth 1 https://github.com/ontaraai1207/context-weigh.git
 cd context-weigh
 python -m pip install .
 context-weigh --version

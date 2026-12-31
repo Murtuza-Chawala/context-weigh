@@ -36,6 +36,13 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn("/" + f, index)
             self.assertTrue((self.root / "cw_dashboard" / f).is_file())
 
+    def test_offline_demo(self):
+        from tools.build_demo import build
+
+        demo = (self.root / "docs/try.html").read_text(encoding="utf8")
+        self.assertNotIn("fetch(", demo)
+        self.assertEqual(demo, build())
+
     def test_optional_mcp_help(self):
         result = subprocess.check_output(
             [sys.executable, "-S", self.root / "context_weigh_mcp.py", "--help"],

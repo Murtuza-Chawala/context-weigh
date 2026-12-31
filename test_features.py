@@ -46,6 +46,14 @@ class Features(unittest.TestCase):
         self.assertEqual(r["largest"][0]["tokens"], 2)
         self.assertEqual(len(r["largest"]), 1)
 
+    def test_component_language_breakdown(self):
+        files = {"Card.vue": "<p>é</p>", "List.svelte": "abcd", "a.unknown": "12345"}
+        self.files(files)
+        report = self.run_json()
+        self.assertEqual(report["languages"], {"Vue": 3, "Svelte": 1, "Other": 2})
+        self.assertEqual(report["bytes"], sum(len(s.encode()) for s in files.values()))
+        self.assertEqual(report["estimated_tokens"], 5)
+
     def test_price_and_window(self):
         self.files({"a": "x" * 4000})
         r = self.run_json("--window", "500", "--price", "2.5")

@@ -69,8 +69,8 @@ jobs:
       github.event_name == 'push' &&
       github.repository == 'ontaraai1207/context-weigh' &&
       github.ref == 'refs/heads/main' &&
-      github.event.head_commit.message == 'Launch Context Weigh v1.0.0'
-    needs: [test, distribution]
+      github.event.head_commit.message == 'Launch Context Weigh v1.0.1'
+    needs: [test, distribution, macos]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -81,7 +81,7 @@ jobs:
         with:
           name: context-weigh-distributions
           path: packages
-      - name: Publish verified v1.0.0 assets on GitHub
+      - name: Publish verified v1.0.1 assets on GitHub
         working-directory: packages
         env:
           GH_TOKEN: ${{ github.token }}
@@ -89,11 +89,11 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum --check SHA256SUMS
-          test -s context_weigh-1.0.0-py3-none-any.whl
-          test -s context_weigh-1.0.0.tar.gz
+          test -s context_weigh-1.0.1-py3-none-any.whl
+          test -s context_weigh-1.0.1.tar.gz
           test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          if gh release view v1.0.0 >/dev/null 2>&1; then
-            echo "v1.0.0 already exists. No changes made."
+          if gh release view v1.0.1 >/dev/null 2>&1; then
+            echo "v1.0.1 already exists. No changes made."
             exit 0
           fi
           cat > ../notes.md <<'NOTES'
@@ -102,16 +102,22 @@ jobs:
           Download the wheel below, then run these commands from your Git checkout using the downloaded file's path.
 
           ```sh
-          python -m pip install context_weigh-1.0.0-py3-none-any.whl
+          python -m pip install context_weigh-1.0.1-py3-none-any.whl
           context-weigh dashboard
           context-weigh select "fix login" --budget 4000
           ```
 
           The core requires Python 3.9+ and Git. It runs locally without an API key. The default token count is an estimate. Use a local tokenizer for strict counts and review the output for sensitive content before sharing.
 
-          Linux and Windows checks passed before publication. macOS is tracked separately in Actions. No macOS compatibility claim is made here.
+          ## Changes in 1.0.1
+
+          - Vue and Svelte components now have separate entries in language reports.
+          - Closing the preview restores keyboard focus. Removing a filtered row moves focus to a remaining checkbox or the filter.
+          - The [keyboard walkthrough](https://ontaraai1207.github.io/context-weigh/#keyboard) includes a contribution from @JuanWithJunJie in #3. Try the [interactive demo](https://ontaraai1207.github.io/context-weigh/try.html) without installing.
+
+          The release requires passing Linux, Windows, macOS 15 Intel and distribution checks.
 
           [Guide](https://ontaraai1207.github.io/context-weigh/) · [Ten-repository evaluation](https://github.com/ontaraai1207/context-weigh/tree/v1.0.0/benchmarks)
           NOTES
-          gh release create v1.0.0 --target "$GITHUB_SHA" --title "Context Weigh v1.0.0" --notes-file ../notes.md context_weigh-1.0.0-py3-none-any.whl context_weigh-1.0.0.tar.gz SHA256SUMS
-          gh release view v1.0.0 --json url,isDraft,assets --jq '{url,isDraft,files:[.assets[].name]}'
+          gh release create v1.0.1 --target "$GITHUB_SHA" --title "Context Weigh v1.0.1" --notes-file ../notes.md context_weigh-1.0.1-py3-none-any.whl context_weigh-1.0.1.tar.gz SHA256SUMS
+          gh release view v1.0.1 --json url,isDraft,assets --jq '{url,isDraft,files:[.assets[].name]}'
