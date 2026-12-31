@@ -10,6 +10,19 @@ It runs locally with Python 3.9+ and modern Git. The core tool needs no third-pa
 
 Did the shortlist miss a file? [Share a small fictional example](https://github.com/ontaraai1207/context-weigh/issues/new?template=selection.yml) with the task, token limit and file you expected.
 
+**[Share a first impression](https://github.com/ontaraai1207/context-weigh/issues/new?template=feedback.yml)** · [First contribution](https://github.com/ontaraai1207/context-weigh/issues/7)
+
+Try Fit to budget in the sample dashboard. Which file would you keep if you had to cut one more?
+
+## Install the released wheel
+
+In a Python 3.9+ virtual environment with Git installed, run these commands.
+
+~~~sh
+python -m pip install https://github.com/ontaraai1207/context-weigh/releases/download/v1.0.1/context_weigh-1.0.1-py3-none-any.whl
+context-weigh --version
+~~~
+
 ## Why I built it
 
 I'm [Monika](https://github.com/ontaraai1207). I kept hitting usage limits while coding with Codex, and I wanted to see where the space in my prompts was going. So I wrote a Python script that listed the largest files in my Git repo.
